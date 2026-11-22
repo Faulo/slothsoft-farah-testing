@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.16] - 2026-11-22
+
 ### Fixed
 
 - Accept a single redirect location supplied as either a string or a header array, and give clear test failures for ambiguous or malformed locations.
@@ -269,7 +271,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `FarahServer` for local HTTP integration tests with Firefox or Chrome through Panther and automatic BDI driver installation.
 - Module test caching and a mock manifest implementation.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.15...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.16...HEAD
+[1.3.16]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.15...1.3.16
 [1.3.15]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.14...1.3.15
 [1.3.14]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.13...1.3.14
 [1.3.13]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.12...1.3.13
