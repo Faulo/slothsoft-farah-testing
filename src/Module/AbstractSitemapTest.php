@@ -328,7 +328,12 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
                     $headers = $e->getAdditionalHeaders();
                     $this->assertArrayHasKey('location', $headers, $message . PHP_EOL . 'But was missing the "location" header!');
                     $location = $headers['location'];
+                    if (is_array($location)) {
+                        $this->assertCount(1, $location, $message . PHP_EOL . 'Expected exactly one "location" header value!');
+                        $location = array_values($location)[0];
+                    }
                     $host = parse_url($location, PHP_URL_HOST);
+                    $this->assertNotFalse($host, $message . PHP_EOL . 'But had a malformed "location" header!');
                     $this->assertNotNull($host, $message . PHP_EOL . 'But was redirecting to another page on the server!');
                     break;
                 default:

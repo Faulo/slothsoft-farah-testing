@@ -167,10 +167,12 @@ class FarahServer {
             }
         }
         
+        /** @var list<string> $found */
+        $found = FileSystem::scanDir($driversDirectory);
         throw BrowserDriverNotFoundException::forDirectory($driversDirectory, [
             ...self::$firefoxExecutables,
             ...self::$chromeExecutables
-        ], FileSystem::scanDir($driversDirectory));
+        ], $found);
     }
     
     public function returnClientQuietly(Client $client): void {

@@ -12,6 +12,7 @@ use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Exception\EmptyTransformationException;
+use Slothsoft\Farah\Exception\HttpStatusException;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\Farah\Kernel;
@@ -22,6 +23,7 @@ use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\DOMWriterResultBuilder;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\NullResultBuilder;
+use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\ResultBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Manifest\AssetBuilderStrategy\DefaultAssetBuilder;
 use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestInterface;
@@ -620,6 +622,37 @@ class AbstractSitemapTestTest extends TestCase {
     /**
      * @test
      * @runInSeparateProcess
+     * @dataProvider redirectLocationProvider
+     * @param array<string, string|string[]> $headers
+     */
+    public function test_testPageHasValidLink_checksRedirectLocation(array $headers, ?string $failureMessage = null): void {
+        $builder = $this->createStub(ResultBuilderStrategyInterface::class);
+        $builder->method('buildResultStrategies')->willThrowException(new HttpStatusException('Redirect', 302, null, $headers));
+        StubExecutableBuilder::$executables['/page-asset'] = $builder;
+        $sut = $this->createSuT();
+        
+        if ($failureMessage !== null) {
+            $this->expectException(ExpectationFailedException::class);
+            $this->expectExceptionMessage($failureMessage);
+        }
+        
+        $sut->testPageHasValidLink('/', '/test-page/');
+    }
+    
+    /** @return iterable<string, array{array<string, string|string[]>, 1?: string}> */
+    public function redirectLocationProvider(): iterable {
+        yield 'string location' => [['location' => 'https://example.test/']];
+        yield 'single array location' => [['location' => ['https://example.test/']]];
+        yield 'relative location' => [['location' => ['/test-page/']], 'redirecting to another page on the server'];
+        yield 'missing location' => [[], 'missing the "location" header'];
+        yield 'empty location array' => [['location' => []], 'Expected exactly one "location" header value'];
+        yield 'multiple locations' => [['location' => ['https://example.test/', 'https://other.test/']], 'Expected exactly one "location" header value'];
+        yield 'malformed location' => [['location' => 'https:///'], 'malformed "location" header'];
+    }
+    
+    /**
+     * @test
+     * @runInSeparateProcess
      */
     public function test_testPageHasValidLink_decodesFragments(): void {
         try {
@@ -644,7 +677,7 @@ EOT
 
 class StubExecutableBuilder implements ExecutableBuilderStrategyInterface {
     
-    /** @var array<string, \Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\ResultBuilderStrategyInterface> */
+    /** @var array<string, ResultBuilderStrategyInterface> */
     public static array $executables = [];
     
     public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
