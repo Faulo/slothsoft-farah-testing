@@ -5,19 +5,40 @@ namespace Slothsoft\FarahTesting\Module;
 
 use DOMDocument;
 use Exception;
+use PHPUnit\Framework\Attributes\Before;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\Schema\SchemaLocator;
 use Slothsoft\FarahTesting\Constraints\DOMDocumentIsValidAccordingToSchema;
 use Slothsoft\FarahTesting\TestUtils;
 use Throwable;
 
+/** @phpstan-consistent-constructor */
 class AbstractTestCase extends TestCase {
+    
+    private const NO_TEST_CASES = 'no applicable cases';
     
     /**
      * @throws Exception
      */
     public static function setUpBeforeClass(): void {
         TestUtils::changeWorkingDirectoryToComposerRoot();
+    }
+    
+    /**
+     * @template T of array
+     * @param array<array-key, T> $cases
+     * @return non-empty-array<array-key, T|array{}>
+     */
+    protected static function testCasesOrSkip(array $cases): array {
+        return $cases ?: [self::NO_TEST_CASES => []];
+    }
+    
+    #[Before]
+    final protected function skipMissingTestCases(): void {
+        // PHPUnit rejects empty providers before running the test.
+        if ($this->dataName() === self::NO_TEST_CASES && $this->providedData() === []) {
+            $this->markTestSkipped('No applicable cases were found.');
+        }
     }
     
     protected function failException(Throwable $e): void {

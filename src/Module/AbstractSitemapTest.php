@@ -157,7 +157,7 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider includeProvider
+     * @dataProvider provideIncludes
      */
     public function testIncludeExists(FarahUrl $url): void {
         try {
@@ -171,13 +171,20 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
     /**
      * @test
      * @depends      testIncludeExists
-     * @dataProvider includeProvider
+     * @dataProvider provideIncludes
      */
     public function testIncludeIsValidAccordingToSchema(FarahUrl $url): void {
         $document = Module::resolveToDOMWriter($url)->toDocument();
         $this->assertInstanceOf(DOMElement::class, $document->documentElement);
         $schema = $this->testSchemaExists($document->documentElement);
         $this->assertSchema($document, $schema);
+    }
+    
+    /**
+     * @return non-empty-array<array-key, array{FarahUrl}|array{}>
+     */
+    public static function provideIncludes(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->includeProvider());
     }
     
     /**
@@ -200,7 +207,7 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
     /**
      * @test
      * @depends      testIncludeExists
-     * @dataProvider pageNodeProvider
+     * @dataProvider providePageNodes
      */
     public function testPageMustHaveOneOfRefOrRedirectOrExt(DOMElement $node): void {
         if ($node->hasAttribute('ref')) {
@@ -230,7 +237,7 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
     /**
      * @test
      * @depends      testPageMustHaveOneOfRefOrRedirectOrExt
-     * @dataProvider pageNodeProvider
+     * @dataProvider providePageNodes
      * @deprecated
      */
     public function testPageResultExists(DOMElement $node): void {
@@ -272,7 +279,7 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider pageLinkProvider
+     * @dataProvider providePageLinks
      */
     public function testPageHasValidLink(string $context, string $link): void {
         try {
@@ -350,6 +357,13 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
     ];
     
     /**
+     * @return non-empty-array<array-key, array{DOMElement}|array{}>
+     */
+    public static function providePageNodes(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->pageNodeProvider());
+    }
+    
+    /**
      * @return array<array-key, array{DOMElement}>
      */
     public function pageNodeProvider(): array {
@@ -368,6 +382,13 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
             }
             return $provider;
         });
+    }
+    
+    /**
+     * @return non-empty-array<array-key, array{int|string, string}|array{}>
+     */
+    public static function providePageLinks(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->pageLinkProvider());
     }
     
     /**

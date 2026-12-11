@@ -105,7 +105,7 @@ class AbstractSitemapTestTest extends TestCase {
         
         Module::register($module, '.', $manifest);
         
-        return new StubSitemapTest();
+        return new StubSitemapTest($this->name());
     }
     
     /**
@@ -129,7 +129,7 @@ class AbstractSitemapTestTest extends TestCase {
     }
     
     /** @return iterable<string, array{string, bool}> */
-    public function pageNodeProvider(): iterable {
+    public static function pageNodeProvider(): iterable {
         yield 'page ref pass' => [
             '<page ref="/" />',
             true
@@ -224,7 +224,7 @@ class AbstractSitemapTestTest extends TestCase {
     }
     
     /** @return iterable<string, array{string, string, array<string, array{string, string}>}> */
-    public function pageAssetAndLinkProvider(): iterable {
+    public static function pageAssetAndLinkProvider(): iterable {
         yield 'Skip links that are pages' => [
             '/page-asset',
             <<<EOT
@@ -536,7 +536,7 @@ class AbstractSitemapTestTest extends TestCase {
     }
     
     /** @return iterable<string, array{string, string, bool}> */
-    public function pageLinkProvider(): iterable {
+    public static function pageLinkProvider(): iterable {
         yield '/ does exist' => [
             '/',
             '/',
@@ -640,7 +640,7 @@ class AbstractSitemapTestTest extends TestCase {
     }
     
     /** @return iterable<string, array{array<string, string|string[]>, 1?: string}> */
-    public function redirectLocationProvider(): iterable {
+    public static function redirectLocationProvider(): iterable {
         yield 'string location' => [['location' => 'https://example.test/']];
         yield 'single array location' => [['location' => ['https://example.test/']]];
         yield 'relative location' => [['location' => ['/test-page/']], 'redirecting to another page on the server'];
@@ -680,7 +680,7 @@ class StubExecutableBuilder implements ExecutableBuilderStrategyInterface {
     /** @var array<string, ResultBuilderStrategyInterface> */
     public static array $executables = [];
     
-    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args): ExecutableStrategies {
+    public function buildExecutableStrategies(AssetInterface $context, FarahUrlArguments $args, mixed $typedArgs = null): ExecutableStrategies {
         return new ExecutableStrategies(self::$executables[(string) $context->getUrlPath()] ?? new NullResultBuilder());
     }
 }

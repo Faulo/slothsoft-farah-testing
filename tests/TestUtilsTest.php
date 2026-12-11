@@ -28,7 +28,7 @@ final class TestUtilsTest extends TestCase {
     }
     
     /** @return iterable<string, array{string}> */
-    public function provideDirectories(): iterable {
+    public static function provideDirectories(): iterable {
         yield 'do nothing in root' => [
             __DIR__ . '/..'
         ];

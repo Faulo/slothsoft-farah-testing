@@ -7,6 +7,7 @@ use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
+use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 
 /**
  * AbstractModuleTestTest
@@ -27,12 +28,12 @@ final class AbstractModuleTestTest extends TestCase {
      * @runInSeparateProcess
      */
     public function testValidAssetReferenceCountsAsAnAssertion(): void {
-        $sut = $this->getMockForAbstractClass(AbstractModuleTest::class);
+        $sut = $this->createModuleTest();
         $context = FarahUrl::createFromReference('farah://slothsoft@farah/');
         
         $sut->testAssetReferenceIsValid('schema/', $context);
         
-        $this->assertSame(1, $sut->getNumAssertions());
+        $this->assertSame(1, $sut->numberOfAssertionsPerformed());
     }
     
     /**
@@ -40,7 +41,7 @@ final class AbstractModuleTestTest extends TestCase {
      * @runInSeparateProcess
      */
     public function testInvalidAssetReferenceStillFails(): void {
-        $sut = $this->getMockForAbstractClass(AbstractModuleTest::class);
+        $sut = $this->createModuleTest();
         $context = FarahUrl::createFromReference('farah://slothsoft@farah/');
         
         $this->expectException(AssertionFailedError::class);
@@ -63,12 +64,20 @@ XML
         );
         
         try {
-            $sut = $this->getMockForAbstractClass(AbstractModuleTest::class);
+            $sut = $this->createModuleTest();
             $sut->testAssetHasValidLink($context, '#foo%2Fbar');
         } catch (ExpectationFailedException $e) {
             $this->fail("Should not have thrown: " . PHP_EOL . $e);
         } finally {
             unlink($context);
         }
+    }
+    
+    private function createModuleTest(): AbstractModuleTest {
+        return new class ($this->name()) extends AbstractModuleTest {
+            protected static function getManifestAuthority(): FarahUrlAuthority {
+                return FarahUrlAuthority::createFromVendorAndModule('slothsoft', 'farah');
+            }
+        };
     }
 }

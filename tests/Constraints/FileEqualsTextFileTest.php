@@ -46,7 +46,7 @@ final class FileEqualsTextFileTest extends TestCase {
     }
     
     /** @return iterable<string, array{bool, bool}> */
-    public function unreadableFileProvider(): iterable {
+    public static function unreadableFileProvider(): iterable {
         yield 'expected, boolean' => [true, true];
         yield 'actual, boolean' => [false, true];
         yield 'expected, exception' => [true, false];

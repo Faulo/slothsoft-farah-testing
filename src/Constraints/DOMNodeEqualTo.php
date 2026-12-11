@@ -77,11 +77,11 @@ final class DOMNodeEqualTo extends Constraint {
         throw new LogicException('PHPUnit Constraint::fail() unexpectedly returned.');
     }
     
-    protected function failureDescription($other): string {
+    protected function failureDescription(mixed $other): string {
         return 'the provided DOMNode ' . $this->toString();
     }
     
-    protected function additionalFailureDescription($other): string {
+    protected function additionalFailureDescription(mixed $other): string {
         $otherText = $other instanceof DOMNode ? self::stringify($other) : (string) $other;
         
         return (new Differ(new UnifiedDiffOutputBuilder("--- Expected\n+++ Actual\n")))->diff($this->expectedText, $otherText);

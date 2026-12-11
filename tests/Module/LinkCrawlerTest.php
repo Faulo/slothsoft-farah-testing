@@ -69,7 +69,7 @@ EOT
     }
     
     /** @return iterable<string, array{string, array<string, string>}> */
-    public function provideExamples(): iterable {
+    public static function provideExamples(): iterable {
         yield 'html a' => [
             <<<EOT
 <a xmlns="http://www.w3.org/1999/xhtml" href="test"/>

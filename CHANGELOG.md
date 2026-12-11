@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Require PHPUnit 10.5.67 or newer in the PHPUnit 10 series.
+- Skip inherited manifest, asset, and sitemap checks when they have no applicable cases.
+
 ## [1.3.16] - 2026-11-22
 
 ### Fixed

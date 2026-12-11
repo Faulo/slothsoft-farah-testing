@@ -45,11 +45,18 @@ abstract class AbstractManifestTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider customPathResolverProvider
+     * @dataProvider provideCustomPathResolvers
      */
     public function testClassImplementsPathResolverStrategy(string $className): void {
         $this->assertTrue(class_exists($className));
         $this->assertInstanceOf(PathResolverStrategyInterface::class, new $className());
+    }
+    
+    /**
+     * @return non-empty-array<array-key, array{string}|array{}>
+     */
+    public static function provideCustomPathResolvers(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->customPathResolverProvider());
     }
     
     /**
@@ -61,11 +68,18 @@ abstract class AbstractManifestTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider customExecutableBuilderProvider
+     * @dataProvider provideCustomExecutableBuilders
      */
     public function testClassImplementsExecutableBuilderStrategy(string $className): void {
         $this->assertTrue(class_exists($className));
         $this->assertInstanceOf(ExecutableBuilderStrategyInterface::class, new $className());
+    }
+    
+    /**
+     * @return non-empty-array<array-key, array{string}|array{}>
+     */
+    public static function provideCustomExecutableBuilders(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->customExecutableBuilderProvider());
     }
     
     /**
@@ -77,11 +91,18 @@ abstract class AbstractManifestTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider customInstructionProvider
+     * @dataProvider provideCustomInstructions
      */
     public function testClassImplementsInstructionStrategy(string $className): void {
         $this->assertTrue(class_exists($className));
         $this->assertInstanceOf(InstructionStrategyInterface::class, new $className());
+    }
+    
+    /**
+     * @return non-empty-array<array-key, array{string}|array{}>
+     */
+    public static function provideCustomInstructions(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->customInstructionProvider());
     }
     
     /**
@@ -93,11 +114,18 @@ abstract class AbstractManifestTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider customParameterFilterProvider
+     * @dataProvider provideCustomParameterFilters
      */
     public function testClassImplementsParameterFilterStrategy(string $className): void {
         $this->assertTrue(class_exists($className));
         $this->assertInstanceOf(ParameterFilterStrategyInterface::class, new $className());
+    }
+    
+    /**
+     * @return non-empty-array<array-key, array{string}|array{}>
+     */
+    public static function provideCustomParameterFilters(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->customParameterFilterProvider());
     }
     
     /**

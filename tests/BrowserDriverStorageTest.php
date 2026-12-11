@@ -52,7 +52,7 @@ final class BrowserDriverStorageTest extends TestCase {
     }
     
     /** @return iterable<string, array{string, string, class-string}> */
-    public function browserProvider(): iterable {
+    public static function browserProvider(): iterable {
         yield 'Firefox' => ['geckodriver', 'chromedriver', FirefoxManager::class];
         yield 'Chrome' => ['chromedriver', 'geckodriver', ChromeManager::class];
     }

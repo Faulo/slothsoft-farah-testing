@@ -65,7 +65,7 @@ abstract class AbstractModuleTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider assetReferenceProvider
+     * @dataProvider provideAssetReferences
      */
     public function testAssetReferenceIsValid(string $ref, FarahUrl $context): void {
         try {
@@ -74,6 +74,13 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         } catch (MalformedUrlException|ProtocolNotSupportedException $e) {
             $this->failException($e);
         }
+    }
+    
+    /**
+     * @return non-empty-array<array-key, array{string, FarahUrl}|array{}>
+     */
+    public static function provideAssetReferences(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->assetReferenceProvider());
     }
     
     /**
@@ -93,6 +100,13 @@ abstract class AbstractModuleTest extends AbstractTestCase {
             }
             return $provider;
         });
+    }
+    
+    /**
+     * @return non-empty-array<array-key, array{FarahUrl}|array{}>
+     */
+    public static function provideAssetReferenceUrls(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->assetReferenceUrlProvider());
     }
     
     /**
@@ -151,7 +165,7 @@ abstract class AbstractModuleTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider assetReferenceUrlProvider
+     * @dataProvider provideAssetReferenceUrls
      */
     public function testReferencedModuleExists(FarahUrl $url): void {
         try {
@@ -164,7 +178,7 @@ abstract class AbstractModuleTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider assetReferenceUrlProvider
+     * @dataProvider provideAssetReferenceUrls
      */
     public function testReferencedAssetExists(FarahUrl $url): void {
         try {
@@ -179,7 +193,7 @@ abstract class AbstractModuleTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider assetReferenceUrlProvider
+     * @dataProvider provideAssetReferenceUrls
      */
     public function testReferencedExecutableExists(FarahUrl $url): void {
         try {
@@ -194,7 +208,7 @@ abstract class AbstractModuleTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider assetReferenceUrlProvider
+     * @dataProvider provideAssetReferenceUrls
      */
     public function testReferencedResultExists(FarahUrl $url): void {
         try {
@@ -203,6 +217,13 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         } catch (Throwable $e) {
             $this->failException($e);
         }
+    }
+    
+    /**
+     * @return non-empty-array<array-key, array{FarahUrl}|array{}>
+     */
+    public static function provideLocalAssetUrls(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->assetLocalUrlProvider());
     }
     
     /**
@@ -257,7 +278,7 @@ abstract class AbstractModuleTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider assetLocalUrlProvider
+     * @dataProvider provideLocalAssetUrls
      */
     public function testLocalAssetExists(FarahUrl $url): void {
         try {
@@ -272,7 +293,7 @@ abstract class AbstractModuleTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider assetLocalUrlProvider
+     * @dataProvider provideLocalAssetUrls
      */
     public function testLocalExecutableExists(FarahUrl $url): void {
         try {
@@ -287,7 +308,7 @@ abstract class AbstractModuleTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider assetLocalUrlProvider
+     * @dataProvider provideLocalAssetUrls
      */
     public function testLocalResultExists(FarahUrl $url): void {
         try {
@@ -301,7 +322,7 @@ abstract class AbstractModuleTest extends AbstractTestCase {
     /**
      * @test
      * @depends      testLocalResultExists
-     * @dataProvider assetLocalUrlProvider
+     * @dataProvider provideLocalAssetUrls
      */
     public function testLocalResultIsValidAccordingToSchema(FarahUrl $url): void {
         $mimeType = Module::resolveToResult($url)->lookupMimeType();
@@ -315,7 +336,7 @@ abstract class AbstractModuleTest extends AbstractTestCase {
     
     /**
      * @test
-     * @dataProvider assetLinkProvider
+     * @dataProvider provideAssetLinks
      */
     public function testAssetHasValidLink(string $context, string $link): void {
         try {
@@ -371,6 +392,13 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         } catch (HttpStatusException $e) {
             $this->assertLessThan(400, $e->getCode(), sprintf('Resolving link lead to HTTP status "%d":%s%s', $e->getCode(), PHP_EOL, $e->getMessage()));
         }
+    }
+    
+    /**
+     * @return non-empty-array<array-key, array{string, string}|array{}>
+     */
+    public static function provideAssetLinks(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->assetLinkProvider());
     }
     
     /**
