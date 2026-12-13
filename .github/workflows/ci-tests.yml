@@ -16,9 +16,13 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
+        env:
+          phpts: nts
         with:
           php-version: ${{ matrix.php }}
           extensions: ${{ matrix.extensions }}

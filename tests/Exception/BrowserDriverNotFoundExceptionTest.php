@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FarahTesting\Exception;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -10,14 +11,14 @@ use PHPUnit\Framework\TestCase;
  *
  * @see BrowserDriverNotFoundException
  *
+ * @internal
+ *
  * @todo auto-generated
  */
 final class BrowserDriverNotFoundExceptionTest extends TestCase {
     
-    /**
-     * @test
-     */
+    #[Test]
     public function testClassExists(): void {
-        $this->assertTrue(class_exists(BrowserDriverNotFoundException::class), "Failed to load class 'Slothsoft\FarahTesting\Exception\BrowserDriverNotFoundException'!");
+        $this->assertTrue(class_exists(BrowserDriverNotFoundException::class), 'Failed to load class ' . BrowserDriverNotFoundException::class . '.');
     }
 }
