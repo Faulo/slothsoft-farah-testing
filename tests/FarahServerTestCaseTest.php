@@ -3,14 +3,22 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FarahTesting;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsIdentical;
 
 /**
  * FarahServerTestCaseTest
  *
  * @see FarahServerTestCase
+ *
+ * @internal
  */
-class FarahServerTestCaseTest extends FarahServerTestCase {
+final class FarahServerTestCaseTest extends FarahServerTestCase {
+    
+    #[Test]
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(FarahServerTestCase::class), 'Failed to load class ' . FarahServerTestCase::class . '.');
+    }
     
     /** @var array<string, FarahServer|\Symfony\Component\Panther\Client> */
     private static array $values = [];
@@ -23,16 +31,12 @@ class FarahServerTestCaseTest extends FarahServerTestCase {
         self::$values['client'] = $this->client;
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_setUpServer(): void {
         $this->assertThat(self::$values['server'], new IsIdentical(self::$server));
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_setUpClient(): void {
         $this->assertThat(self::$values['client'], new IsIdentical($this->client));
     }

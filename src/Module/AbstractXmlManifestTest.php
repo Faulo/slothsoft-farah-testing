@@ -5,10 +5,15 @@ namespace Slothsoft\FarahTesting\Module;
 
 use DOMDocument;
 use Exception;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Test;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Schema\SchemaLocator;
 
+/**
+ * Reusable checks for XML manifests and their schemas.
+ */
 abstract class AbstractXmlManifestTest extends AbstractManifestTest {
     
     abstract protected static function getManifestDirectory(): string;
@@ -22,10 +27,10 @@ abstract class AbstractXmlManifestTest extends AbstractManifestTest {
     }
     
     /**
-     * @test
-     * @depends testManifestIsValidXml
      * @throws Exception
      */
+    #[Test]
+    #[Depends('testManifestIsValidXml')]
     public function testSchemaExists(DOMDocument $manifestDocument): string {
         $locator = new SchemaLocator();
         $path = $locator->findSchemaLocation($manifestDocument);
@@ -34,10 +39,8 @@ abstract class AbstractXmlManifestTest extends AbstractManifestTest {
         return $path;
     }
     
-    /**
-     * @test
-     * @depends testSchemaExists
-     */
+    #[Test]
+    #[Depends('testSchemaExists')]
     public function testSchemaIsValidXml(string $path): DOMDocument {
         $dom = new DOMHelper();
         $document = $dom->load($path);
@@ -45,19 +48,15 @@ abstract class AbstractXmlManifestTest extends AbstractManifestTest {
         return $document;
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function testManifestExists(): string {
         $path = $this->getManifestFile();
         $this->assertFileExists($path, 'Asset file not found!');
         return $path;
     }
     
-    /**
-     * @test
-     * @depends testManifestExists
-     */
+    #[Test]
+    #[Depends('testManifestExists')]
     public function testManifestIsValidXml(string $path): DOMDocument {
         $dom = new DOMHelper();
         $document = $dom->load($path);
@@ -65,11 +64,9 @@ abstract class AbstractXmlManifestTest extends AbstractManifestTest {
         return $document;
     }
     
-    /**
-     * @test
-     * @depends testManifestIsValidXml
-     * @depends testSchemaIsValidXml
-     */
+    #[Test]
+    #[Depends('testManifestIsValidXml')]
+    #[Depends('testSchemaIsValidXml')]
     public function testManifestIsValidAccordingToSchema(DOMDocument $manifestDocument, DOMDocument $schemaDocument): DOMDocument {
         $this->assertNotNull($schemaDocument->documentURI);
         $this->assertSchema($manifestDocument, $schemaDocument->documentURI);

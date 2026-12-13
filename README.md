@@ -8,6 +8,14 @@ Farah Testing Package
 
 Constraints and test suite stubs for Farah modules.
 
+## Development
+
+Each source class has one mirrored test file: `src/FarahServer.php` maps to `tests/FarahServerTest.php`. Keep related tests together and put `testClassExists` first among the tests. Integration tests covering multiple subjects belong in `tests/API`.
+
+Concrete package test classes must be `final` and marked `@internal`. Their class PHPDoc names the test class and links its subject with `@see`. A stub containing only its existence test must also carry `@todo auto-generated`; remove that marker when adding behavioral tests.
+
+Configure tests with PHPUnit attributes and mark each test method with `#[Test]`. Keep data providers static. These conventions also apply to test methods supplied by the reusable suites in `src`, whose base classes remain public and extensible.
+
 ## Persistent package data
 
 Farah Testing stores its persistent data under `ServerEnvironment::getDataDirectory()/farah-testing`. This includes downloaded browser drivers. Preserve this entire directory between CI runs; callers do not need to manage its internal layout. Clearing Core's cache directory does not remove package data.

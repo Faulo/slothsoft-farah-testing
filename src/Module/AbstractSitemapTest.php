@@ -8,6 +8,9 @@ use DOMElement;
 use Ds\Set;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\MimeTypeDictionary;
@@ -26,6 +29,9 @@ use Slothsoft\Farah\RequestStrategy\LookupPageStrategy;
 use Slothsoft\Farah\Sites\Domain;
 use Throwable;
 
+/**
+ * Reusable checks for sitemap structure, page assets, and links.
+ */
 abstract class AbstractSitemapTest extends AbstractTestCase {
     
     private const SCHEMA_URL = 'farah://slothsoft@farah/schema/sitemap/';
@@ -104,28 +110,22 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
         return $this->getDomain()->getDocument();
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function testHasRootElement(): DOMElement {
         $rootElement = $this->getSitesDocument()->documentElement;
         $this->assertInstanceOf(DOMElement::class, $rootElement);
         return $rootElement;
     }
     
-    /**
-     * @test
-     * @depends testHasRootElement
-     */
+    #[Test]
+    #[Depends('testHasRootElement')]
     public function testRootElementIsDomain(DOMElement $rootElement): void {
         $this->assertThat($rootElement->namespaceURI, new IsEqual(DOMHelper::NS_FARAH_SITES));
         $this->assertThat($rootElement->localName, new IsEqual(Domain::TAG_DOMAIN));
     }
     
-    /**
-     * @test
-     * @depends testHasRootElement
-     */
+    #[Test]
+    #[Depends('testHasRootElement')]
     public function testSchemaExists(DOMElement $rootElement): string {
         $version = $rootElement->hasAttribute('version') ? $rootElement->getAttribute('version') : '1.0';
         $path = self::SCHEMA_URL . $version;
@@ -133,10 +133,8 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
         return $path;
     }
     
-    /**
-     * @test
-     * @depends testSchemaExists
-     */
+    #[Test]
+    #[Depends('testSchemaExists')]
     public function testSchemaIsValidXml(string $path): DOMDocument {
         $dom = new DOMHelper();
         $document = $dom->load($path);
@@ -144,10 +142,8 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
         return $document;
     }
     
-    /**
-     * @test
-     * @depends testSchemaIsValidXml
-     */
+    #[Test]
+    #[Depends('testSchemaIsValidXml')]
     public function testSitesIsValidAccordingToSchema(DOMDocument $schemaDocument): DOMDocument {
         $document = $this->getSitesDocument();
         $this->assertNotNull($schemaDocument->documentURI);
@@ -155,10 +151,8 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
         return $document;
     }
     
-    /**
-     * @test
-     * @dataProvider provideIncludes
-     */
+    #[Test]
+    #[DataProvider('provideIncludes')]
     public function testIncludeExists(FarahUrl $url): void {
         try {
             $document = Module::resolveToDOMWriter($url)->toDocument();
@@ -168,11 +162,9 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
         }
     }
     
-    /**
-     * @test
-     * @depends      testIncludeExists
-     * @dataProvider provideIncludes
-     */
+    #[Test]
+    #[Depends('testIncludeExists')]
+    #[DataProvider('provideIncludes')]
     public function testIncludeIsValidAccordingToSchema(FarahUrl $url): void {
         $document = Module::resolveToDOMWriter($url)->toDocument();
         $this->assertInstanceOf(DOMElement::class, $document->documentElement);
@@ -204,11 +196,9 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
         });
     }
     
-    /**
-     * @test
-     * @depends      testIncludeExists
-     * @dataProvider providePageNodes
-     */
+    #[Test]
+    #[Depends('testIncludeExists')]
+    #[DataProvider('providePageNodes')]
     public function testPageMustHaveOneOfRefOrRedirectOrExt(DOMElement $node): void {
         if ($node->hasAttribute('ref')) {
             $this->assertFalse($node->hasAttribute('redirect'), '<page> must only have one of [ref, redirect, ext].');
@@ -235,11 +225,11 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
     }
     
     /**
-     * @test
-     * @depends      testPageMustHaveOneOfRefOrRedirectOrExt
-     * @dataProvider providePageNodes
      * @deprecated
      */
+    #[Test]
+    #[Depends('testPageMustHaveOneOfRefOrRedirectOrExt')]
+    #[DataProvider('providePageNodes')]
     public function testPageResultExists(DOMElement $node): void {
         $path = $node->getAttribute('uri');
         if ($node->hasAttribute('ref')) {
@@ -277,10 +267,8 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
         }
     }
     
-    /**
-     * @test
-     * @dataProvider providePageLinks
-     */
+    #[Test]
+    #[DataProvider('providePageLinks')]
     public function testPageHasValidLink(string $context, string $link): void {
         try {
             $this->assertNotEquals('', $link, 'Link must not be empty');

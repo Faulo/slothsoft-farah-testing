@@ -6,6 +6,9 @@ namespace Slothsoft\FarahTesting\Module;
 use DOMDocument;
 use DOMElement;
 use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\DOMHelper;
@@ -36,12 +39,12 @@ use Slothsoft\Farah\Sites\Domain;
  * AbstractSitemapTestTest
  *
  * @see AbstractSitemapTest
+ *
+ * @internal
  */
-class AbstractSitemapTestTest extends TestCase {
+final class AbstractSitemapTestTest extends TestCase {
     
-    /**
-     * @test
-     */
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(AbstractSitemapTest::class), "Failed to load class 'Slothsoft\Farah\ModuleTests\AbstractSitemapTest'!");
     }
@@ -108,11 +111,9 @@ class AbstractSitemapTestTest extends TestCase {
         return new StubSitemapTest($this->name());
     }
     
-    /**
-     * @test
-     * @runInSeparateProcess
-     * @dataProvider pageNodeProvider
-     */
+    #[Test]
+    #[RunInSeparateProcess]
+    #[DataProvider('pageNodeProvider')]
     public function test_testPageMustHaveOneOfRefOrRedirectOrExt(string $xml, bool $isValid): void {
         $dom = new DOMHelper();
         $fragment = $dom->parse($xml);
@@ -160,20 +161,16 @@ class AbstractSitemapTestTest extends TestCase {
         ];
     }
     
-    /**
-     * @test
-     * @runInSeparateProcess
-     */
+    #[Test]
+    #[RunInSeparateProcess]
     public function test_getSitesDocument(): void {
         $sut = $this->createSuT();
         
         $this->assertEquals($this->sitesDocument, $sut->getSitesDocumentProtected());
     }
     
-    /**
-     * @test
-     * @runInSeparateProcess
-     */
+    #[Test]
+    #[RunInSeparateProcess]
     public function test_pageNodeProvider(): void {
         $sut = $this->createSuT();
         
@@ -187,11 +184,11 @@ class AbstractSitemapTestTest extends TestCase {
     }
     
     /**
-     * @test
-     * @runInSeparateProcess
      * @param array<string, array{string, string}> $assetLinks
-     * @dataProvider pageAssetAndLinkProvider
      */
+    #[Test]
+    #[RunInSeparateProcess]
+    #[DataProvider('pageAssetAndLinkProvider')]
     public function test_pageLinkProvider(string $assetPath, string $assetXML, array $assetLinks): void {
         $pageDocument = new DOMDocument();
         $pageDocument->loadXML($assetXML);
@@ -204,10 +201,8 @@ class AbstractSitemapTestTest extends TestCase {
         $this->assertEquals($assetLinks, $actual);
     }
     
-    /**
-     * @test
-     * @runInSeparateProcess
-     */
+    #[Test]
+    #[RunInSeparateProcess]
     public function test_pageLinkProvider_canWorkWithEmptyDocuments(): void {
         StubExecutableBuilder::$executables['/domain-asset'] = new DOMWriterResultBuilder(new DOMWriterFromDocumentDelegate(function (): DOMDocument {
             throw new EmptyTransformationException('/domain-asset');
@@ -500,10 +495,8 @@ class AbstractSitemapTestTest extends TestCase {
         ];
     }
     
-    /**
-     * @test
-     * @runInSeparateProcess
-     */
+    #[Test]
+    #[RunInSeparateProcess]
     public function test_pageLinkProvider_doesNotTouchSitemap(): void {
         $sut = $this->createSuT();
         
@@ -520,11 +513,9 @@ class AbstractSitemapTestTest extends TestCase {
         $this->assertEquals($expected, $actual, "pageLinkProvider changed the sitemap!");
     }
     
-    /**
-     * @test
-     * @runInSeparateProcess
-     * @dataProvider pageLinkProvider
-     */
+    #[Test]
+    #[RunInSeparateProcess]
+    #[DataProvider('pageLinkProvider')]
     public function test_testPageHasValidLink(string $context, string $link, bool $isValid): void {
         $sut = $this->createSuT();
         
@@ -620,11 +611,11 @@ class AbstractSitemapTestTest extends TestCase {
     }
     
     /**
-     * @test
-     * @runInSeparateProcess
-     * @dataProvider redirectLocationProvider
      * @param array<string, string|string[]> $headers
      */
+    #[Test]
+    #[RunInSeparateProcess]
+    #[DataProvider('redirectLocationProvider')]
     public function test_testPageHasValidLink_checksRedirectLocation(array $headers, ?string $failureMessage = null): void {
         $builder = $this->createStub(ResultBuilderStrategyInterface::class);
         $builder->method('buildResultStrategies')->willThrowException(new HttpStatusException('Redirect', 302, null, $headers));
@@ -650,10 +641,8 @@ class AbstractSitemapTestTest extends TestCase {
         yield 'malformed location' => [['location' => 'https:///'], 'malformed "location" header'];
     }
     
-    /**
-     * @test
-     * @runInSeparateProcess
-     */
+    #[Test]
+    #[RunInSeparateProcess]
     public function test_testPageHasValidLink_decodesFragments(): void {
         try {
             StubExecutableBuilder::$executables['/page-page/'] = new DOMWriterResultBuilder(new DOMWriterFromDocumentDelegate(function (): DOMDocument {
@@ -675,7 +664,12 @@ EOT
     }
 }
 
-class StubExecutableBuilder implements ExecutableBuilderStrategyInterface {
+/**
+ * Supplies executable strategies for sitemap regression fixtures.
+ *
+ * @internal
+ */
+final class StubExecutableBuilder implements ExecutableBuilderStrategyInterface {
     
     /** @var array<string, ResultBuilderStrategyInterface> */
     public static array $executables = [];
@@ -685,7 +679,14 @@ class StubExecutableBuilder implements ExecutableBuilderStrategyInterface {
     }
 }
 
-class StubSitemapTest extends AbstractSitemapTest {
+/**
+ * StubSitemapTest
+ *
+ * @see AbstractSitemapTest
+ *
+ * @internal
+ */
+final class StubSitemapTest extends AbstractSitemapTest {
     
     public static AssetInterface $sitesAsset;
     

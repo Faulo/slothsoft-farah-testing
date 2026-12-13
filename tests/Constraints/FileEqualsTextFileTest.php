@@ -3,6 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FarahTesting\Constraints;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\FileInfoFactory;
@@ -12,12 +14,18 @@ use SplFileInfo;
  * FileEqualsTextFileTest
  *
  * @see FileEqualsTextFile
+ *
+ * @internal
  */
 final class FileEqualsTextFileTest extends TestCase {
     
-    /**
-     * @dataProvider unreadableFileProvider
-     */
+    #[Test]
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(FileEqualsTextFile::class), "Failed to load class 'Slothsoft\FarahTesting\Constraints\FileEqualsTextFile'!");
+    }
+    
+    #[Test]
+    #[DataProvider('unreadableFileProvider')]
     public function test_evaluate_handlesFilesDisappearingBeforeRead(bool $expectedUnreadable, bool $returnResult): void {
         $existing = FileInfoFactory::createTempFile();
         file_put_contents((string) $existing, 'content');
@@ -53,16 +61,7 @@ final class FileEqualsTextFileTest extends TestCase {
         yield 'actual, exception' => [false, false];
     }
     
-    /**
-     * @test
-     */
-    public function testClassExists(): void {
-        $this->assertTrue(class_exists(FileEqualsTextFile::class), "Failed to load class 'Slothsoft\FarahTesting\Constraints\FileEqualsTextFile'!");
-    }
-    
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_true(): void {
         $a = FileInfoFactory::createTempFile();
         file_put_contents((string) $a, "a\r\nb");
@@ -75,9 +74,7 @@ final class FileEqualsTextFileTest extends TestCase {
         $this->assertTrue($actual);
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_false(): void {
         $a = FileInfoFactory::createTempFile();
         file_put_contents((string) $a, "a\r\nb");
@@ -90,9 +87,7 @@ final class FileEqualsTextFileTest extends TestCase {
         $this->assertFalse($actual);
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_returnsFalseWhenExpectedFileDoesNotExist(): void {
         $expected = FileInfoFactory::createTempFile();
         $actual = FileInfoFactory::createTempFile();
@@ -103,9 +98,7 @@ final class FileEqualsTextFileTest extends TestCase {
         $this->assertFalse($sut->evaluate($actual, '', true));
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_reportsMissingExpectedFile(): void {
         $expected = FileInfoFactory::createTempFile();
         $actual = FileInfoFactory::createTempFile();
@@ -119,9 +112,7 @@ final class FileEqualsTextFileTest extends TestCase {
         $sut->evaluate($actual);
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_reportsMissingActualFile(): void {
         $expected = FileInfoFactory::createTempFile();
         $actual = FileInfoFactory::createTempFile();

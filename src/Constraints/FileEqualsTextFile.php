@@ -27,9 +27,8 @@ final class FileEqualsTextFile extends Constraint {
     private int $options;
     
     /**
+     * Uses the same options as PHP's file() function.
      *
-     * @param SplFileInfo|string $file
-     * @param int $options same options as PHP's file() function
      * @phpstan-param int-mask<FILE_USE_INCLUDE_PATH, FILE_IGNORE_NEW_LINES, FILE_SKIP_EMPTY_LINES, FILE_NO_DEFAULT_CONTEXT> $options
      */
     public function __construct(SplFileInfo|string $file, int $options = 0) {

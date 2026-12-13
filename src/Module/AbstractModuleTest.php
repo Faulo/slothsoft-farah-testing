@@ -8,6 +8,9 @@ use DOMElement;
 use Ds\Set;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Psr7\UriResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Test;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Core\MimeTypeDictionary;
 use Slothsoft\Farah\Exception\AssetPathNotFoundException;
@@ -29,6 +32,9 @@ use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\FarahTesting\Constraints\DOMDocumentIsValidAccordingToSchema;
 use Throwable;
 
+/**
+ * Reusable checks for module assets, results, references, and links.
+ */
 abstract class AbstractModuleTest extends AbstractTestCase {
     
     abstract protected static function getManifestAuthority(): FarahUrlAuthority;
@@ -53,20 +59,16 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         return $this->getManifestMethod('getRootElement')->toDocument();
     }
     
-    /** @return mixed */
-    protected function getManifestProperty(string $name) {
+    protected function getManifestProperty(string $name): mixed {
         return $this->getObjectProperty($this->getManifest(), $name);
     }
     
-    /** @return mixed */
-    protected function getManifestMethod(string $name) {
+    protected function getManifestMethod(string $name): mixed {
         return $this->getObjectMethod($this->getManifest(), $name);
     }
     
-    /**
-     * @test
-     * @dataProvider provideAssetReferences
-     */
+    #[Test]
+    #[DataProvider('provideAssetReferences')]
     public function testAssetReferenceIsValid(string $ref, FarahUrl $context): void {
         try {
             FarahUrl::createFromReference($ref, $context);
@@ -163,10 +165,8 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         return $this->getManifestUrl()->withAssetPath($path);
     }
     
-    /**
-     * @test
-     * @dataProvider provideAssetReferenceUrls
-     */
+    #[Test]
+    #[DataProvider('provideAssetReferenceUrls')]
     public function testReferencedModuleExists(FarahUrl $url): void {
         try {
             Module::resolveToManifest($url);
@@ -176,10 +176,8 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         }
     }
     
-    /**
-     * @test
-     * @dataProvider provideAssetReferenceUrls
-     */
+    #[Test]
+    #[DataProvider('provideAssetReferenceUrls')]
     public function testReferencedAssetExists(FarahUrl $url): void {
         try {
             Module::resolveToAsset($url);
@@ -191,10 +189,8 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         }
     }
     
-    /**
-     * @test
-     * @dataProvider provideAssetReferenceUrls
-     */
+    #[Test]
+    #[DataProvider('provideAssetReferenceUrls')]
     public function testReferencedExecutableExists(FarahUrl $url): void {
         try {
             Module::resolveToExecutable($url);
@@ -206,10 +202,8 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         }
     }
     
-    /**
-     * @test
-     * @dataProvider provideAssetReferenceUrls
-     */
+    #[Test]
+    #[DataProvider('provideAssetReferenceUrls')]
     public function testReferencedResultExists(FarahUrl $url): void {
         try {
             Module::resolveToResult($url);
@@ -276,10 +270,8 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         }
     }
     
-    /**
-     * @test
-     * @dataProvider provideLocalAssetUrls
-     */
+    #[Test]
+    #[DataProvider('provideLocalAssetUrls')]
     public function testLocalAssetExists(FarahUrl $url): void {
         try {
             Module::resolveToAsset($url);
@@ -291,10 +283,8 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         }
     }
     
-    /**
-     * @test
-     * @dataProvider provideLocalAssetUrls
-     */
+    #[Test]
+    #[DataProvider('provideLocalAssetUrls')]
     public function testLocalExecutableExists(FarahUrl $url): void {
         try {
             Module::resolveToExecutable($url);
@@ -306,10 +296,8 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         }
     }
     
-    /**
-     * @test
-     * @dataProvider provideLocalAssetUrls
-     */
+    #[Test]
+    #[DataProvider('provideLocalAssetUrls')]
     public function testLocalResultExists(FarahUrl $url): void {
         try {
             Module::resolveToResult($url);
@@ -319,11 +307,9 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         }
     }
     
-    /**
-     * @test
-     * @depends      testLocalResultExists
-     * @dataProvider provideLocalAssetUrls
-     */
+    #[Test]
+    #[Depends('testLocalResultExists')]
+    #[DataProvider('provideLocalAssetUrls')]
     public function testLocalResultIsValidAccordingToSchema(FarahUrl $url): void {
         $mimeType = Module::resolveToResult($url)->lookupMimeType();
         
@@ -334,10 +320,8 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         $this->assertThat($url, new DOMDocumentIsValidAccordingToSchema());
     }
     
-    /**
-     * @test
-     * @dataProvider provideAssetLinks
-     */
+    #[Test]
+    #[DataProvider('provideAssetLinks')]
     public function testAssetHasValidLink(string $context, string $link): void {
         try {
             $this->assertNotEquals('', $link, 'Link must not be empty');

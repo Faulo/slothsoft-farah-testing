@@ -5,6 +5,8 @@ namespace Slothsoft\FarahTesting\Module;
 
 use DOMDocument;
 use Ds\Set;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\TestCase;
 
@@ -12,21 +14,21 @@ use PHPUnit\Framework\TestCase;
  * LinkCrawlerTest
  *
  * @see LinkCrawler
+ *
+ * @internal
  */
-class LinkCrawlerTest extends TestCase {
+final class LinkCrawlerTest extends TestCase {
     
-    /**
-     * @test
-     */
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(LinkCrawler::class), "Failed to load class 'Slothsoft\Farah\ModuleTests\LinkCrawler'!");
     }
     
     /**
-     * @test
      * @param array<string, string> $expected
-     * @dataProvider provideExamples
      */
+    #[Test]
+    #[DataProvider('provideExamples')]
     public function test_crawl(string $xml, array $expected): void {
         $document = new DOMDocument();
         $document->loadXML($xml);
@@ -41,9 +43,7 @@ class LinkCrawlerTest extends TestCase {
         $this->assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_crawl_skipsWhitelistedLinks(): void {
         $document = new DOMDocument();
         $document->loadXML(<<<EOT

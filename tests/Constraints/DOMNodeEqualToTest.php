@@ -4,6 +4,8 @@ declare(strict_types = 1);
 namespace Slothsoft\FarahTesting\Constraints;
 
 use DOMDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
@@ -13,9 +15,17 @@ use Slothsoft\Core\DOMHelper;
  * DOMNodeEqualToTest
  *
  * @see DOMNodeEqualTo
+ *
+ * @internal
  */
 final class DOMNodeEqualToTest extends TestCase {
     
+    #[Test]
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(DOMNodeEqualTo::class), 'Failed to load class ' . DOMNodeEqualTo::class . '.');
+    }
+    
+    #[Test]
     public function test_failureIncludesComparisonValuesAndDiff(): void {
         $expected = new DOMDocument();
         $expected->loadXML('<expected/>');
@@ -40,6 +50,7 @@ final class DOMNodeEqualToTest extends TestCase {
     }
     
     /** @throws \DOMException */
+    #[Test]
     public function test_stringifyFragmentAndStandaloneAttribute(): void {
         $document = new DOMDocument();
         $fragment = $document->createDocumentFragment();
@@ -52,10 +63,8 @@ final class DOMNodeEqualToTest extends TestCase {
         $this->assertSame('', DOMNodeEqualTo::stringify(new DOMDocument()));
     }
     
-    /**
-     * @test
-     * @dataProvider provideStringifiedXml
-     */
+    #[Test]
+    #[DataProvider('provideStringifiedXml')]
     public function test_stringify(string $xml, string $expected): void {
         $dom = new DOMHelper();
         $node = $dom->parse($xml);
@@ -137,10 +146,8 @@ EOT
         ];
     }
     
-    /**
-     * @test
-     * @dataProvider provideXmlComparisons
-     */
+    #[Test]
+    #[DataProvider('provideXmlComparisons')]
     public function test_matches(string $expectedXml, string $actualXml, ?string $expectedFailure = null): void {
         $expectedDoc = new DOMDocument();
         $expectedDoc->loadXML($expectedXml);
@@ -157,17 +164,13 @@ EOT
         self::assertThat($actualDoc, $sut);
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_diff(): void {
         $dom = new DOMHelper();
         $this->assertThat($dom->parse('<data/>'), new DOMNodeEqualTo($dom->parse('<data/>')));
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_canReturnFalseInsteadOfThrowing(): void {
         $dom = new DOMHelper();
         $sut = new DOMNodeEqualTo($dom->parse('<expected/>'));

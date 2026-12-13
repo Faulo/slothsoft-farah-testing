@@ -3,6 +3,8 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FarahTesting\Constraints;
 
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
@@ -13,13 +15,18 @@ use Slothsoft\Farah\FarahUrl\FarahUrl;
  * DOMDocumentIsValidAccordingToSchemaTest
  *
  * @see DOMDocumentIsValidAccordingToSchema
+ *
+ * @internal
  */
 final class DOMDocumentIsValidAccordingToSchemaTest extends TestCase {
     
-    /**
-     * @test
-     * @dataProvider provideXml
-     */
+    #[Test]
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(DOMDocumentIsValidAccordingToSchema::class), 'Failed to load class ' . DOMDocumentIsValidAccordingToSchema::class . '.');
+    }
+    
+    #[Test]
+    #[DataProvider('provideXml')]
     public function test_matches(mixed $input, bool $expected): void {
         $sut = new DOMDocumentIsValidAccordingToSchema();
         
@@ -28,9 +35,7 @@ final class DOMDocumentIsValidAccordingToSchemaTest extends TestCase {
         self::assertThat($actual, new IsEqual($expected));
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_acceptsXmlWithoutSchemaLocation(): void {
         $sut = new DOMDocumentIsValidAccordingToSchema();
         
@@ -39,9 +44,7 @@ final class DOMDocumentIsValidAccordingToSchemaTest extends TestCase {
         $this->assertTrue($actual);
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_throwsWhenInputCannotBeConvertedToDomDocument(): void {
         $sut = new DOMDocumentIsValidAccordingToSchema();
         
@@ -51,9 +54,7 @@ final class DOMDocumentIsValidAccordingToSchemaTest extends TestCase {
         $sut->evaluate('not xml');
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_throwsSchemaValidationFailure(): void {
         $sut = new DOMDocumentIsValidAccordingToSchema();
         

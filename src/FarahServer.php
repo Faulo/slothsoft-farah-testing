@@ -17,6 +17,9 @@ use SplFileInfo;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\ProcessManager\WebServerManager;
 
+/**
+ * Runs a local Farah server and manages browser clients.
+ */
 class FarahServer {
     
     private static function findFreePort(): int {

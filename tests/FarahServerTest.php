@@ -4,23 +4,39 @@ declare(strict_types = 1);
 namespace Slothsoft\FarahTesting;
 
 use DOMDocument;
+use Exception;
 use LogicException;
-use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use PHPUnit\Framework\Constraint\IsFalse;
 use PHPUnit\Framework\Constraint\StringContains;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
+use RuntimeException;
 use Slothsoft\Core\DOMHelper;
+use Slothsoft\Core\ServerEnvironment;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\FarahTesting\Exception\BrowserDriverNotFoundException;
+use Symfony\Component\Panther\ProcessManager\ChromeManager;
+use Symfony\Component\Panther\ProcessManager\FirefoxManager;
+use Symfony\Component\Process\Process;
 
 /**
  * FarahServerTest
  *
  * @see FarahServer
+ *
+ * @internal
  */
-class FarahServerTest extends TestCase {
+final class FarahServerTest extends TestCase {
+    
+    #[Test]
+    public function testClassExists(): void {
+        $this->assertTrue(class_exists(FarahServer::class), 'Failed to load class ' . FarahServer::class . '.');
+    }
     
     private static int $reporting;
     
@@ -35,9 +51,10 @@ class FarahServerTest extends TestCase {
     }
     
     /**
-     * @runInSeparateProcess
      * @throws \Exception
      */
+    #[Test]
+    #[RunInSeparateProcess]
     public function test_start_reportsMissingAutoloader(): void {
         $directory = getcwd();
         $this->assertNotFalse($directory);
@@ -52,9 +69,8 @@ class FarahServerTest extends TestCase {
         }
     }
     
-    /**
-     * @runInSeparateProcess
-     */
+    #[Test]
+    #[RunInSeparateProcess]
     public function test_start_reportsSocketCreationFailure(): void {
         require __DIR__ . '/../test-files/fail-socket-create.php';
         $sut = new FarahServer();
@@ -63,9 +79,8 @@ class FarahServerTest extends TestCase {
         $sut->start();
     }
     
-    /**
-     * @runInSeparateProcess
-     */
+    #[Test]
+    #[RunInSeparateProcess]
     public function test_start_reportsSocketNameFailure(): void {
         require __DIR__ . '/../test-files/fail-socket-name.php';
         $sut = new FarahServer();
@@ -74,9 +89,7 @@ class FarahServerTest extends TestCase {
         $sut->start();
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_start(): void {
         $sut = new FarahServer();
         $sut->start();
@@ -86,9 +99,7 @@ class FarahServerTest extends TestCase {
         $this->assertThat($actual, new StringContains(PHP_VERSION));
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_start_throwsWhenCalledTwice(): void {
         $sut = new FarahServer();
         $sut->start();
@@ -98,9 +109,7 @@ class FarahServerTest extends TestCase {
         $sut->start();
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_createClient_throwsWhenServerHasNotStarted(): void {
         $sut = new FarahServer();
         
@@ -109,9 +118,7 @@ class FarahServerTest extends TestCase {
         $sut->createClient();
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_setModule_isUsedByServer(): void {
         $sut = new FarahServer();
         $assetsDirectory = realpath('test-files/module');
@@ -124,9 +131,7 @@ class FarahServerTest extends TestCase {
         $this->assertThat($actual, new StringContains(PHP_VERSION));
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_setSitemap_isUsedByServer(): void {
         $sut = new FarahServer();
         $sut->setSitemap(FarahUrl::createFromReference('farah://slothsoft@farah/example-domain'));
@@ -138,9 +143,7 @@ class FarahServerTest extends TestCase {
         $this->assertThat($actual->documentElement->namespaceURI, new IsEqual(DOMHelper::NS_SITEMAP));
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_createClient_andReturn(): void {
         $sut = new FarahServer();
         $sut->start();
@@ -157,9 +160,7 @@ class FarahServerTest extends TestCase {
         }
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_createClient_requestFromServer(): void {
         $sut = new FarahServer();
         $sut->start();
@@ -180,9 +181,7 @@ class FarahServerTest extends TestCase {
         }
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_createClient_requestFromClient(): void {
         $sut = new FarahServer();
         $sut->start();
@@ -204,9 +203,7 @@ class FarahServerTest extends TestCase {
         }
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_createClient_executeScript(): void {
         $sut = new FarahServer();
         $sut->start();
@@ -231,5 +228,50 @@ EOT
         } catch (BrowserDriverNotFoundException $e) {
             $this->markTestSkipped();
         }
+    }
+    
+    /**
+     * @param class-string $managerClass
+     * @throws Exception
+     */
+    #[Test]
+    #[DataProvider('browserProvider')]
+    #[RunInSeparateProcess]
+    public function test_reusesDataDirectoryDriverAfterCacheDirectoryChanges(string $driver, string $cachedDriver, string $managerClass): void {
+        ServerEnvironment::setDataDirectory(temp_dir(self::class));
+        $dataDirectory = ServerEnvironment::getDataDirectory();
+        $driversDirectory = $dataDirectory . DIRECTORY_SEPARATOR . 'farah-testing' . DIRECTORY_SEPARATOR . 'bdi-drivers';
+        mkdir($driversDirectory, 0777, true);
+        $suffix = PHP_OS_FAMILY === 'Windows' ? '.exe' : '';
+        $driverFile = $driversDirectory . DIRECTORY_SEPARATOR . $driver . $suffix;
+        file_put_contents($driverFile, '');
+        
+        for ($i = 0; $i < 2; $i++) {
+            $cacheDirectory = temp_dir(self::class);
+            mkdir($cacheDirectory . DIRECTORY_SEPARATOR . 'bdi-drivers');
+            file_put_contents($cacheDirectory . DIRECTORY_SEPARATOR . 'bdi-drivers' . DIRECTORY_SEPARATOR . $cachedDriver . $suffix, '');
+            ServerEnvironment::setCacheDirectory($cacheDirectory);
+            
+            $server = new FarahServer();
+            $server->start();
+            try {
+                // Panther is lazy: inspect the selected executable without starting a browser or invoking BDI.
+                $client = $server->createClient();
+                $manager = $client->getBrowserManager();
+                self::assertInstanceOf($managerClass, $manager);
+                $process = (new ReflectionProperty($manager, 'process'))->getValue($manager);
+                self::assertInstanceOf(Process::class, $process);
+                self::assertStringContainsString($driverFile, $process->getCommandLine());
+                $server->returnClientQuietly($client);
+            } finally {
+                $server->quit();
+            }
+        }
+    }
+    
+    /** @return iterable<string, array{string, string, class-string}> */
+    public static function browserProvider(): iterable {
+        yield 'Firefox' => ['geckodriver', 'chromedriver', FirefoxManager::class];
+        yield 'Chrome' => ['chromedriver', 'geckodriver', ChromeManager::class];
     }
 }

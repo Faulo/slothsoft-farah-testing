@@ -8,6 +8,9 @@ use PHPUnit\Framework\TestCase;
 use Slothsoft\FarahTesting\Exception\BrowserDriverNotFoundException;
 use Symfony\Component\Panther\Client;
 
+/**
+ * Base test case for browser checks against a local Farah server.
+ */
 abstract class FarahServerTestCase extends TestCase {
     
     protected static FarahServer $server;

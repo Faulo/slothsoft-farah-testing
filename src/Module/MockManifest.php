@@ -10,6 +10,9 @@ use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Manifest\ManifestInterface;
 use SplFileInfo;
 
+/**
+ * Manifest stand-in with no normalization and unsupported asset lookups.
+ */
 class MockManifest implements ManifestInterface {
     
     public function normalizeManifestElement(LeanElement $parent, LeanElement $child): void {

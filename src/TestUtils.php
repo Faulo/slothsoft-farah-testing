@@ -5,6 +5,9 @@ namespace Slothsoft\FarahTesting;
 
 use Exception;
 
+/**
+ * Helpers for locating the Composer project used by tests.
+ */
 final class TestUtils {
     
     private static string $composerRootFromProject = __DIR__ . '/..';

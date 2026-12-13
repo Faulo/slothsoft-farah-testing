@@ -12,7 +12,11 @@ use Slothsoft\FarahTesting\Constraints\DOMDocumentIsValidAccordingToSchema;
 use Slothsoft\FarahTesting\TestUtils;
 use Throwable;
 
-/** @phpstan-consistent-constructor */
+/**
+ * Shared assertions, reflection helpers, and empty-provider handling.
+ *
+ * @phpstan-consistent-constructor
+ */
 class AbstractTestCase extends TestCase {
     
     private const NO_TEST_CASES = 'no applicable cases';
@@ -45,18 +49,16 @@ class AbstractTestCase extends TestCase {
         $this->fail(sprintf('%s:%s%s%s%s', get_class($e), PHP_EOL, $e->getMessage(), PHP_EOL, $e->getTraceAsString()));
     }
     
-    /** @return mixed */
-    protected function getObjectProperty(object $target, string $name) {
-        $getProperty = function (string $name) {
+    protected function getObjectProperty(object $target, string $name): mixed {
+        $getProperty = function (string $name): mixed {
             return $this->$name;
         };
         $getProperty = $getProperty->bindTo($target, get_class($target));
         return $getProperty($name);
     }
     
-    /** @return mixed */
-    protected function getObjectMethod(object $target, string $name, mixed ...$args) {
-        $getProperty = function (string $name, $args) {
+    protected function getObjectMethod(object $target, string $name, mixed ...$args): mixed {
+        $getProperty = function (string $name, array $args): mixed {
             return $this->$name(...$args);
         };
         $getProperty = $getProperty->bindTo($target, get_class($target));

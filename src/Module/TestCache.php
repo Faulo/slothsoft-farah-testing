@@ -3,6 +3,9 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FarahTesting\Module;
 
+/**
+ * Caches generated values for each concrete test class.
+ */
 final class TestCache {
     
     /**
@@ -27,7 +30,7 @@ final class TestCache {
      * @param callable(): T $generator
      * @return T
      */
-    public function retrieve(string $key, callable $generator) {
+    public function retrieve(string $key, callable $generator): mixed {
         return $this->cache[$key] ??= $generator();
     }
     

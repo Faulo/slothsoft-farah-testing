@@ -3,6 +3,7 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FarahTesting\Constraints;
 
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\IO\FileInfoFactory;
@@ -11,19 +12,17 @@ use Slothsoft\Core\IO\FileInfoFactory;
  * FileEqualsFileTest
  *
  * @see FileEqualsFile
+ *
+ * @internal
  */
 final class FileEqualsFileTest extends TestCase {
     
-    /**
-     * @test
-     */
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(FileEqualsFile::class), "Failed to load class 'Slothsoft\FarahTesting\Constraints\FileEqualsFile'!");
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_true(): void {
         $a = FileInfoFactory::createTempFile();
         file_put_contents((string) $a, 'a');
@@ -36,9 +35,7 @@ final class FileEqualsFileTest extends TestCase {
         $this->assertTrue($actual);
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_false(): void {
         $a = FileInfoFactory::createTempFile();
         file_put_contents((string) $a, 'a');
@@ -51,9 +48,7 @@ final class FileEqualsFileTest extends TestCase {
         $this->assertFalse($actual);
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_returnsFalseWhenExpectedFileDoesNotExist(): void {
         $expected = FileInfoFactory::createTempFile();
         $actual = FileInfoFactory::createTempFile();
@@ -64,9 +59,7 @@ final class FileEqualsFileTest extends TestCase {
         $this->assertFalse($sut->evaluate($actual, '', true));
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_reportsMissingExpectedFile(): void {
         $expected = FileInfoFactory::createTempFile();
         $actual = FileInfoFactory::createTempFile();
@@ -80,9 +73,7 @@ final class FileEqualsFileTest extends TestCase {
         $sut->evaluate($actual);
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function test_evaluate_reportsMissingActualFile(): void {
         $expected = FileInfoFactory::createTempFile();
         $actual = FileInfoFactory::createTempFile();

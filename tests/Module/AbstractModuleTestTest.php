@@ -4,6 +4,8 @@ declare(strict_types = 1);
 namespace Slothsoft\FarahTesting\Module;
 
 use PHPUnit\Framework\AssertionFailedError;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
@@ -13,20 +15,18 @@ use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
  * AbstractModuleTestTest
  *
  * @see AbstractModuleTest
+ *
+ * @internal
  */
 final class AbstractModuleTestTest extends TestCase {
     
-    /**
-     * @test
-     */
+    #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(AbstractModuleTest::class), "Failed to load class 'Slothsoft\FarahTesting\Module\AbstractModuleTest'!");
     }
     
-    /**
-     * @test
-     * @runInSeparateProcess
-     */
+    #[Test]
+    #[RunInSeparateProcess]
     public function testValidAssetReferenceCountsAsAnAssertion(): void {
         $sut = $this->createModuleTest();
         $context = FarahUrl::createFromReference('farah://slothsoft@farah/');
@@ -36,10 +36,8 @@ final class AbstractModuleTestTest extends TestCase {
         $this->assertSame(1, $sut->numberOfAssertionsPerformed());
     }
     
-    /**
-     * @test
-     * @runInSeparateProcess
-     */
+    #[Test]
+    #[RunInSeparateProcess]
     public function testInvalidAssetReferenceStillFails(): void {
         $sut = $this->createModuleTest();
         $context = FarahUrl::createFromReference('farah://slothsoft@farah/');
@@ -49,9 +47,7 @@ final class AbstractModuleTestTest extends TestCase {
         $sut->testAssetReferenceIsValid('https://example.com/', $context);
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function testAssetHasValidLinkPercentDecodesFragmentId(): void {
         $context = temp_file(__NAMESPACE__);
         

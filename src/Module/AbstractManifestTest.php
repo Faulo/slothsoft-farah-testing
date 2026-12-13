@@ -4,6 +4,9 @@ declare(strict_types = 1);
 namespace Slothsoft\FarahTesting\Module;
 
 use DOMDocument;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Depends;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
@@ -12,6 +15,9 @@ use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\ParameterFilterStrategy
 use Slothsoft\Farah\Module\Asset\PathResolverStrategy\PathResolverStrategyInterface;
 use Slothsoft\Farah\Module\Manifest\Manifest;
 
+/**
+ * Reusable checks for manifest structure and registered strategy classes.
+ */
 abstract class AbstractManifestTest extends AbstractTestCase {
     
     abstract protected static function loadTree(): LeanElement;
@@ -28,25 +34,19 @@ abstract class AbstractManifestTest extends AbstractTestCase {
         return $this->getManifestRoot()->toDocument();
     }
     
-    /**
-     * @test
-     */
+    #[Test]
     public function testHasRootElement(): void {
         $this->assertInstanceOf(LeanElement::class, $this->getManifestRoot());
     }
     
-    /**
-     * @test
-     * @depends testHasRootElement
-     */
+    #[Test]
+    #[Depends('testHasRootElement')]
     public function testRootElementIsAssets(): void {
         $this->assertThat($this->getManifestRoot()->getTag(), new IsEqual(Manifest::TAG_ASSET_ROOT));
     }
     
-    /**
-     * @test
-     * @dataProvider provideCustomPathResolvers
-     */
+    #[Test]
+    #[DataProvider('provideCustomPathResolvers')]
     public function testClassImplementsPathResolverStrategy(string $className): void {
         $this->assertTrue(class_exists($className));
         $this->assertInstanceOf(PathResolverStrategyInterface::class, new $className());
@@ -66,10 +66,8 @@ abstract class AbstractManifestTest extends AbstractTestCase {
         return $this->getAllAttributeValuesProvider(Manifest::ATTR_PATH_RESOLVER);
     }
     
-    /**
-     * @test
-     * @dataProvider provideCustomExecutableBuilders
-     */
+    #[Test]
+    #[DataProvider('provideCustomExecutableBuilders')]
     public function testClassImplementsExecutableBuilderStrategy(string $className): void {
         $this->assertTrue(class_exists($className));
         $this->assertInstanceOf(ExecutableBuilderStrategyInterface::class, new $className());
@@ -89,10 +87,8 @@ abstract class AbstractManifestTest extends AbstractTestCase {
         return $this->getAllAttributeValuesProvider(Manifest::ATTR_EXECUTABLE_BUILDER);
     }
     
-    /**
-     * @test
-     * @dataProvider provideCustomInstructions
-     */
+    #[Test]
+    #[DataProvider('provideCustomInstructions')]
     public function testClassImplementsInstructionStrategy(string $className): void {
         $this->assertTrue(class_exists($className));
         $this->assertInstanceOf(InstructionStrategyInterface::class, new $className());
@@ -112,10 +108,8 @@ abstract class AbstractManifestTest extends AbstractTestCase {
         return $this->getAllAttributeValuesProvider(Manifest::ATTR_INSTRUCTION);
     }
     
-    /**
-     * @test
-     * @dataProvider provideCustomParameterFilters
-     */
+    #[Test]
+    #[DataProvider('provideCustomParameterFilters')]
     public function testClassImplementsParameterFilterStrategy(string $className): void {
         $this->assertTrue(class_exists($className));
         $this->assertInstanceOf(ParameterFilterStrategyInterface::class, new $className());
