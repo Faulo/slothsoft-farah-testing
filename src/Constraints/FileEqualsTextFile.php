@@ -21,10 +21,10 @@ use SplFileInfo;
  */
 final class FileEqualsTextFile extends Constraint {
     
-    private SplFileInfo $file;
+    private readonly SplFileInfo $file;
     
     /** @phpstan-var int-mask<FILE_USE_INCLUDE_PATH, FILE_IGNORE_NEW_LINES, FILE_SKIP_EMPTY_LINES, FILE_NO_DEFAULT_CONTEXT> */
-    private int $options;
+    private readonly int $options;
     
     /**
      * Uses the same options as PHP's file() function.

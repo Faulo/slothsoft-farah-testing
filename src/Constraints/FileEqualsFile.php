@@ -23,9 +23,9 @@ final class FileEqualsFile extends Constraint {
     
     public const DEFAULT_ROW_LENGTH = 128;
     
-    private SplFileInfo $file;
+    private readonly SplFileInfo $file;
     
-    private int $rowLength;
+    private readonly int $rowLength;
     
     public function __construct(SplFileInfo|string $file, int $rowLength = self::DEFAULT_ROW_LENGTH) {
         $this->file = $file instanceof SplFileInfo ? $file : FileInfoFactory::createFromPath($file);

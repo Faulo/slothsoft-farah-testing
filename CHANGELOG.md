@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Make link-crawler configuration and constraint constructor fields readonly, and mark the reusable suites' shared test cache as internal.
 - Configure reusable suites and package tests with PHPUnit attributes, consolidate mirrored tests, and restore class-existence checks.
 - Express mixed helper return types natively and retain PHPDoc for generics, array shapes, and constrained option values.
 - Require PHPUnit 10.5.67 or newer in the PHPUnit 10 series.

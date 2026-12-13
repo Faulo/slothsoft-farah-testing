@@ -24,7 +24,7 @@ use SplFileInfo;
  */
 final class DOMDocumentIsValidAccordingToSchema extends Constraint {
     
-    private ?string $schemaLocation;
+    private readonly ?string $schemaLocation;
     
     public function __construct(?string $schemaLocation = null) {
         $this->schemaLocation = $schemaLocation;

@@ -5,6 +5,8 @@ namespace Slothsoft\FarahTesting\Module;
 
 /**
  * Caches generated values for each concrete test class.
+ *
+ * @internal
  */
 final class TestCache {
     

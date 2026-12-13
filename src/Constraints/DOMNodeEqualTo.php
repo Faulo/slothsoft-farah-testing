@@ -28,9 +28,9 @@ use SebastianBergmann\Diff\Output\UnifiedDiffOutputBuilder;
  */
 final class DOMNodeEqualTo extends Constraint {
     
-    private DOMNode $expected;
+    private readonly DOMNode $expected;
     
-    private string $expectedText;
+    private readonly string $expectedText;
     
     public function __construct(DOMNode $expected) {
         $this->expected = $expected;

@@ -10,7 +10,7 @@ use LogicException;
 use Slothsoft\Core\DOMHelper;
 use Slothsoft\Farah\Dictionary;
 
-final class LinkCrawler {
+final readonly class LinkCrawler {
     
     private const LINKING_ELEMENTS_HTML = [
         [
