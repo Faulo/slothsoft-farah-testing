@@ -7,8 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-RC1] - 2026-12-23
+
+### Added
+
+- Validate the derived sitemap against its declared schema and traverse both legacy and runtime sitemap namespaces.
+- Check that local XML and HTML asset documents use their resolved result URL as `documentURI`, including canonical arguments and streams.
+
 ### Changed
 
+- Require Farah 2.0.0-RC1 or newer in the 2.x series.
+- Pass sitemap URLs to Kernel and register test sources for URL-based resolution instead of injecting assets into Kernel configuration.
+- Run the document-URI check in the shared test process, consistently with the other reusable manifest, module, and sitemap checks.
 - Make link-crawler configuration and constraint constructor fields readonly, and mark the reusable suites' shared test cache as internal.
 - Configure reusable suites and package tests with PHPUnit attributes, consolidate mirrored tests, and restore class-existence checks.
 - Express mixed helper return types natively and retain PHPDoc for generics, array shapes, and constrained option values.
@@ -279,7 +289,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `FarahServer` for local HTTP integration tests with Firefox or Chrome through Panther and automatic BDI driver installation.
 - Module test caching and a mock manifest implementation.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.16...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC1...HEAD
+[2.0.0-RC1]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.16...2.0.0-RC1
 [1.3.16]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.15...1.3.16
 [1.3.15]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.14...1.3.15
 [1.3.14]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.13...1.3.14

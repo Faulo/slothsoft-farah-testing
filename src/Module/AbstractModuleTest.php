@@ -308,6 +308,23 @@ abstract class AbstractModuleTest extends AbstractTestCase {
     }
     
     #[Test]
+    #[DataProvider('provideLocalAssetUrls')]
+    public function testLocalResultDocumentUriMatchesRealUrl(FarahUrl $url): void {
+        $result = Module::resolveToResult($url);
+        $mimeType = $result->lookupMimeType();
+        if (! MimeTypeDictionary::isXml($mimeType) && ! MimeTypeDictionary::isHtml($mimeType)) {
+            $this->markTestSkipped("Won't inspect a DOM document for non-XML/HTML resource '$url' with mime type '$mimeType'");
+        }
+        
+        $document = $result->lookupDOMWriter()->toDocument();
+        $this->assertSame(
+            (string) $result->createRealUrl(),
+            $document->documentURI,
+            sprintf('DOM document URI for "%s" must match its resolved result URL.', $url)
+        );
+    }
+    
+    #[Test]
     #[Depends('testLocalResultExists')]
     #[DataProvider('provideLocalAssetUrls')]
     public function testLocalResultIsValidAccordingToSchema(FarahUrl $url): void {

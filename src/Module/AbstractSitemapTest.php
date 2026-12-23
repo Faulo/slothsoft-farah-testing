@@ -26,6 +26,7 @@ use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\Module\Result\ResultInterface;
 use Slothsoft\Farah\RequestStrategy\LookupAssetStrategy;
 use Slothsoft\Farah\RequestStrategy\LookupPageStrategy;
+use Slothsoft\Farah\Schema\SchemaLocator;
 use Slothsoft\Farah\Sites\Domain;
 use Throwable;
 
@@ -45,7 +46,7 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
             return static::loadSitesAsset();
         });
         
-        Kernel::setCurrentSitemap($sitemap);
+        Kernel::setCurrentSitemap($sitemap->createUrl());
         
         return $sitemap;
     }
@@ -108,6 +109,15 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
     
     protected function getDomainDocument(): DOMDocument {
         return $this->getDomain()->getDocument();
+    }
+    
+    /** @throws \Exception */
+    #[Test]
+    public function testDomainIsValidAccordingToSchema(): void {
+        $document = $this->getDomainDocument();
+        $schema = (new SchemaLocator())->findSchemaLocation($document);
+        $this->assertNotNull($schema, 'The derived sitemap must identify its schema.');
+        $this->assertSchema($document, $schema);
     }
     
     #[Test]
@@ -360,8 +370,9 @@ abstract class AbstractSitemapTest extends AbstractTestCase {
         return $cache->retrieve('pageNodeProvider', function () {
             $provider = [];
             $document = $this->getDomainDocument();
+            $namespace = $document->documentElement->namespaceURI ?? DOMHelper::NS_FARAH_SITES;
             foreach (self::PAGE_NODE_TAGS as $tag) {
-                foreach ($document->getElementsByTagNameNS(DOMHelper::NS_FARAH_SITES, $tag) as $node) {
+                foreach ($document->getElementsByTagNameNS($namespace, $tag) as $node) {
                     $uri = $node->getAttribute('uri');
                     $provider[$uri] ??= [
                         $node

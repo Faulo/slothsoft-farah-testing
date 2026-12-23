@@ -16,13 +16,13 @@ use Slothsoft\Core\IO\Writable\Delegates\DOMWriterFromDocumentDelegate;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Exception\EmptyTransformationException;
 use Slothsoft\Farah\Exception\HttpStatusException;
+use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlArguments;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
 use Slothsoft\Farah\Kernel;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\DOMWriter\DOMDocumentDOMWriter;
-use Slothsoft\Farah\Module\Executable\Executable;
 use Slothsoft\Farah\Module\Executable\ExecutableStrategies;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\DOMWriterResultBuilder;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\NullResultBuilder;
@@ -51,10 +51,10 @@ final class AbstractSitemapTestTest extends TestCase {
     
     private DOMDocument $sitesDocument;
     
-    private function createSuT(): StubSitemapTest {
+    private function createSuT(string $version = '1.1'): StubSitemapTest {
         $siteXML = <<<EOT
         <domain xmlns="http://schema.slothsoft.net/farah/sitemap" xmlns:sfd="http://schema.slothsoft.net/farah/dictionary" name="test.slothsoft.net" vendor="slothsoft" module="test"
-        	ref="domain-asset" status-active="" status-public="" sfd:languages="de-de en-us" version="1.1">
+        	ref="domain-asset" status-active="" status-public="" sfd:languages="de-de en-us" version="$version">
         	<page name="test-page" ref="page-asset">
         		<file name="test-file" ref="file-asset" />
         	</page>
@@ -64,15 +64,8 @@ final class AbstractSitemapTestTest extends TestCase {
         $this->sitesDocument = new DOMDocument();
         $this->sitesDocument->loadXML($siteXML);
         
-        $sitesAsset = $this->createStub(AssetInterface::class);
-        Kernel::setCurrentSitemap($sitesAsset);
-        
         $sitesBuilder = new DOMWriterResultBuilder(new DOMDocumentDOMWriter($this->sitesDocument));
-        $sitesExecutable = new Executable($sitesAsset, FarahUrlArguments::createEmpty(), new ExecutableStrategies($sitesBuilder));
-        
-        $sitesAsset->method('lookupExecutable')->willReturn($sitesExecutable);
-        
-        StubSitemapTest::$sitesAsset = $sitesAsset;
+        StubExecutableBuilder::$executables['/sitemap'] = $sitesBuilder;
         
         TestCache::instance(StubSitemapTest::class)->clear();
         
@@ -107,6 +100,9 @@ final class AbstractSitemapTestTest extends TestCase {
         $manifest = new ManifestStrategies($treeLoader, $assetBuilder);
         
         Module::register($module, '.', $manifest);
+        $sitemapUrl = FarahUrl::createFromReference('farah://slothsoft@test/sitemap');
+        Kernel::setCurrentSitemap($sitemapUrl);
+        StubSitemapTest::$sitesAsset = Module::resolveToAsset($sitemapUrl);
         
         return new StubSitemapTest($this->name());
     }
@@ -171,8 +167,9 @@ final class AbstractSitemapTestTest extends TestCase {
     
     #[Test]
     #[RunInSeparateProcess]
-    public function test_pageNodeProvider(): void {
-        $sut = $this->createSuT();
+    #[DataProvider('sitemapVersions')]
+    public function test_pageNodeProvider(string $version): void {
+        $sut = $this->createSuT($version);
         
         $actual = $sut->pageNodeProvider();
         
@@ -181,6 +178,21 @@ final class AbstractSitemapTestTest extends TestCase {
             '/test-page/',
             '/test-page/test-file'
         ], array_keys($actual));
+    }
+    
+    /** @return iterable<string, array{string}> */
+    public static function sitemapVersions(): iterable {
+        yield 'legacy sitemap' => ['1.1'];
+        yield 'runtime sitemap' => ['2.0'];
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    #[DataProvider('sitemapVersions')]
+    public function testDerivedSitemapSchema(string $version): void {
+        $sut = $this->createSuT($version);
+        $sut->testDomainIsValidAccordingToSchema();
+        $this->addToAssertionCount(1);
     }
     
     /**
@@ -500,17 +512,15 @@ final class AbstractSitemapTestTest extends TestCase {
     public function test_pageLinkProvider_doesNotTouchSitemap(): void {
         $sut = $this->createSuT();
         
-        $expected = file_get_contents(Domain::CURRENT_SITEMAP);
-        
-        $actual = $this->sitesDocument->saveXML();
-        
-        $this->assertEquals($expected, $actual, "Setting up test sitemap failed!");
+        $expectedSource = $this->sitesDocument->saveXML();
+        $derived = Domain::createWithDefaultSitemap()->getDocument();
+        $expectedDerived = $derived->saveXML();
+        $this->assertNotSame($this->sitesDocument, $derived);
         
         $sut->pageLinkProvider();
         
-        $actual = $this->sitesDocument->saveXML();
-        
-        $this->assertEquals($expected, $actual, "pageLinkProvider changed the sitemap!");
+        $this->assertSame($expectedSource, $this->sitesDocument->saveXML(), 'pageLinkProvider changed the source sitemap!');
+        $this->assertSame($expectedDerived, $derived->saveXML(), 'pageLinkProvider changed the derived sitemap!');
     }
     
     #[Test]

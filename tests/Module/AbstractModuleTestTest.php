@@ -6,10 +6,12 @@ namespace Slothsoft\FarahTesting\Module;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
+use Slothsoft\Farah\Module\Module;
 
 /**
  * AbstractModuleTestTest
@@ -67,6 +69,34 @@ XML
         } finally {
             unlink($context);
         }
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testDocumentUriCheckUsesSanitizedArgumentsAndStream(): void {
+        $sut = $this->createModuleTest();
+        $url = FarahUrl::createFromReference('farah://slothsoft@farah/example-domain?unknown=value#xml');
+        
+        $sut->testLocalResultDocumentUriMatchesRealUrl($url);
+        
+        $this->assertSame('farah://slothsoft@farah/example-domain', (string) Module::resolveToResult($url)->createRealUrl());
+    }
+    
+    #[Test]
+    #[TestWith([null])]
+    #[TestWith(['file:///cache/document.xml'])]
+    #[TestWith(['farah://other@module/document'])]
+    #[RunInSeparateProcess]
+    public function testDocumentUriCheckRejectsWrongIdentity(?string $uri): void {
+        $sut = $this->createModuleTest();
+        $url = FarahUrl::createFromReference('farah://slothsoft@farah/example-domain');
+        $document = Module::resolveToDOMWriter($url)->toDocument();
+        $document->documentURI = $uri;
+        
+        $this->expectException(AssertionFailedError::class);
+        $this->expectExceptionMessage('must match its resolved result URL');
+        
+        $sut->testLocalResultDocumentUriMatchesRealUrl($url);
     }
     
     private function createModuleTest(): AbstractModuleTest {

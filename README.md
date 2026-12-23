@@ -8,6 +8,21 @@ Farah Testing Package
 
 Constraints and test suite stubs for Farah modules.
 
+`AbstractSitemapTest` validates both the site configuration and its derived document against their own schemas. Its page traversal supports legacy sitemap output and runtime-sitemap output from configuration version 2.0.
+
+Sitemap fixture hooks still return an `AssetInterface`; the suite configures Kernel with that asset's URL. Kernel's current-sitemap configuration itself is a `FarahUrl`.
+
+`AbstractModuleTest` traverses local assets and checks that XML and HTML results expose a DOM whose `documentURI` equals `(string) $result->createRealUrl()`. The expected URI follows proxies and includes sanitized arguments and the normalized stream. Non-XML/HTML results are skipped by this check.
+
+Reusable manifest, module, and sitemap checks run in the same process, exercising shared lookup caches and request state. They do not request process isolation. Concrete tests that deliberately change global configuration can use isolation for their own fixtures.
+
+| Reusable suite                                     | Isolation decision                                                                                                     |
+|----------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|
+| `AbstractModuleTest`                               | Share the process across asset lookup, URI, schema, and link checks so cache and lookup-order defects remain visible.  |
+| `AbstractManifestTest` / `AbstractXmlManifestTest` | Share the process; strategy registration and manifest/schema checks must coexist with module lookups.                  |
+| `AbstractSitemapTest`                              | Share the process; page and link resolution must work with the active sitemap and request state.                       |
+| `FarahServerTestCase`                              | Keep its existing shared-process lifecycle; server and browser resources are managed by class/test setup and teardown. |
+
 ## Development
 
 Each source class has one mirrored test file: `src/FarahServer.php` maps to `tests/FarahServerTest.php`. Keep related tests together and put `testClassExists` first among the tests. Integration tests covering multiple subjects belong in `tests/API`.
