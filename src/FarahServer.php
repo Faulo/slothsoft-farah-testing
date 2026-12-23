@@ -132,7 +132,6 @@ class FarahServer {
         '--headless=new',
         '--window-size=1200,1100',
         '--disable-gpu',
-        '--no-zygote',
         '--disable-dev-shm-usage',
         '--disable-background-networking',
         '--disable-extensions',

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.0-RC1] - 2026-12-23
 
+### Fixed
+
+- Allow headless Chrome to start with its default sandbox by removing the incompatible `--no-zygote` launch flag.
+
 ### Added
 
 - Validate the derived sitemap against its declared schema and traverse both legacy and runtime sitemap namespaces.
