@@ -72,20 +72,23 @@ XML
     }
     
     #[Test]
+    #[TestWith(['example-domain?unknown=value#xml', 'example-domain'])]
+    #[TestWith(['example-page?includes=embed#html', 'example-page?includes=embed#html'])]
     #[RunInSeparateProcess]
-    public function testDocumentUriCheckUsesSanitizedArgumentsAndStream(): void {
+    public function testDocumentUriCheckUsesSanitizedArgumentsWithoutTheStream(string $reference, string $canonical): void {
         $sut = $this->createModuleTest();
-        $url = FarahUrl::createFromReference('farah://slothsoft@farah/example-domain?unknown=value#xml');
+        $url = FarahUrl::createFromReference('farah://slothsoft@farah/' . $reference);
         
         $sut->testLocalResultDocumentUriMatchesRealUrl($url);
         
-        $this->assertSame('farah://slothsoft@farah/example-domain', (string) Module::resolveToResult($url)->createRealUrl());
+        $this->assertSame('farah://slothsoft@farah/' . $canonical, (string) Module::resolveToResult($url)->createRealUrl());
     }
     
     #[Test]
     #[TestWith([null])]
     #[TestWith(['file:///cache/document.xml'])]
     #[TestWith(['farah://other@module/document'])]
+    #[TestWith(['farah://slothsoft@farah/example-domain#xml'])]
     #[RunInSeparateProcess]
     public function testDocumentUriCheckRejectsWrongIdentity(?string $uri): void {
         $sut = $this->createModuleTest();
@@ -94,7 +97,7 @@ XML
         $document->documentURI = $uri;
         
         $this->expectException(AssertionFailedError::class);
-        $this->expectExceptionMessage('must match its resolved result URL');
+        $this->expectExceptionMessage('must match its resolved URL without the stream identifier');
         
         $sut->testLocalResultDocumentUriMatchesRealUrl($url);
     }

@@ -12,7 +12,7 @@ Constraints and test suite stubs for Farah modules.
 
 Sitemap fixture hooks still return an `AssetInterface`; the suite configures Kernel with that asset's URL. Kernel's current-sitemap configuration itself is a `FarahUrl`.
 
-`AbstractModuleTest` traverses local assets and checks that XML and HTML results expose a DOM whose `documentURI` equals `(string) $result->createRealUrl()`. The expected URI follows proxies and includes sanitized arguments and the normalized stream. Non-XML/HTML results are skipped by this check.
+`AbstractModuleTest` traverses local assets and checks that XML and HTML results expose a DOM whose `documentURI` equals `(string) $result->createRealUrl()->withFragment('')`. The expected URI follows proxies and keeps sanitized arguments. Non-XML/HTML results are skipped by this check.
 
 Reusable manifest, module, and sitemap checks run in the same process, exercising shared lookup caches and request state. They do not request process isolation. Concrete tests that deliberately change global configuration can use isolation for their own fixtures.
 

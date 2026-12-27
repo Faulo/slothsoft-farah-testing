@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Check document URIs against the resolved URL without its stream identifier, keeping canonical arguments.
+
 ## [2.0.0-RC1] - 2026-12-23
 
 ### Fixed

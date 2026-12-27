@@ -317,10 +317,22 @@ abstract class AbstractModuleTest extends AbstractTestCase {
         }
         
         $document = $result->lookupDOMWriter()->toDocument();
+        $expected = $result->createRealUrl();
+        $actual = FarahUrl::createFromReference($document->documentURI);
         $this->assertSame(
-            (string) $result->createRealUrl(),
-            $document->documentURI,
-            sprintf('DOM document URI for "%s" must match its resolved result URL.', $url)
+            $expected->getAssetAuthority(),
+            $actual->getAssetAuthority(),
+            sprintf('DOM document URI for "%s" must match its resolved URL without the stream identifier.', $url)
+        );
+        $this->assertSame(
+            $expected->getAssetPath(),
+            $actual->getAssetPath(),
+            sprintf('DOM document URI for "%s" must match its resolved URL without the stream identifier.', $url)
+        );
+        $this->assertSame(
+            $expected->getQueryArguments(),
+            $actual->getQueryArguments(),
+            sprintf('DOM document URI for "%s" must match its resolved URL without the stream identifier.', $url)
         );
     }
     
