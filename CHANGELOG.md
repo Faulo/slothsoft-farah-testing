@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Check document URIs against the resolved URL without its stream identifier, keeping canonical arguments.
+- Require the exact canonical document URI for default XML representations. Skip HTML and other non-XML results, and named streams selected through proxies.
 
 ## [2.0.0-RC1] - 2026-12-23
 

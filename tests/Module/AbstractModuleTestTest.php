@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\ExpectationFailedException;
+use PHPUnit\Framework\SkippedTest;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Farah\FarahUrl\FarahUrl;
 use Slothsoft\Farah\FarahUrl\FarahUrlAuthority;
@@ -72,16 +73,31 @@ XML
     }
     
     #[Test]
-    #[TestWith(['example-domain?unknown=value#xml', 'example-domain'])]
-    #[TestWith(['example-page?includes=embed#html', 'example-page?includes=embed#html'])]
+    #[TestWith(['example-domain?unknown=value', 'example-domain'])]
+    #[TestWith(['xsl/html?includes=embed', 'xsl/html?includes=embed'])]
     #[RunInSeparateProcess]
-    public function testDocumentUriCheckUsesSanitizedArgumentsWithoutTheStream(string $reference, string $canonical): void {
+    public function testDocumentUriCheckUsesSanitizedArguments(string $reference, string $canonical): void {
         $sut = $this->createModuleTest();
         $url = FarahUrl::createFromReference('farah://slothsoft@farah/' . $reference);
         
         $sut->testLocalResultDocumentUriMatchesRealUrl($url);
         
         $this->assertSame('farah://slothsoft@farah/' . $canonical, (string) Module::resolveToResult($url)->createRealUrl());
+    }
+    
+    #[Test]
+    #[TestWith(['example-page#html'])]
+    #[TestWith(['current-sitemap/json'])]
+    #[TestWith(['example-page#xsl-source'])]
+    #[RunInSeparateProcess]
+    public function testDocumentUriCheckSkipsNonXmlAndNamedStreams(string $reference): void {
+        $url = FarahUrl::createFromReference('farah://slothsoft@farah/' . $reference);
+        try {
+            $this->createModuleTest()->testLocalResultDocumentUriMatchesRealUrl($url);
+            $this->fail("Expected the URI check to skip '$url'.");
+        } catch (SkippedTest $skip) {
+            $this->assertStringContainsString((string) $url, $skip->getMessage());
+        }
     }
     
     #[Test]
@@ -97,7 +113,7 @@ XML
         $document->documentURI = $uri;
         
         $this->expectException(AssertionFailedError::class);
-        $this->expectExceptionMessage('must match its resolved URL without the stream identifier');
+        $this->expectExceptionMessage('must match its canonical default XML URL');
         
         $sut->testLocalResultDocumentUriMatchesRealUrl($url);
     }

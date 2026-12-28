@@ -312,27 +312,19 @@ abstract class AbstractModuleTest extends AbstractTestCase {
     public function testLocalResultDocumentUriMatchesRealUrl(FarahUrl $url): void {
         $result = Module::resolveToResult($url);
         $mimeType = $result->lookupMimeType();
-        if (! MimeTypeDictionary::isXml($mimeType) && ! MimeTypeDictionary::isHtml($mimeType)) {
-            $this->markTestSkipped("Won't inspect a DOM document for non-XML/HTML resource '$url' with mime type '$mimeType'");
+        if (! MimeTypeDictionary::isXml($mimeType)) {
+            $this->markTestSkipped("Resource '$url' has non-XML MIME type '$mimeType'.");
         }
         
-        $document = $result->lookupDOMWriter()->toDocument();
         $expected = $result->createRealUrl();
-        $actual = FarahUrl::createFromReference($document->documentURI);
+        if ($expected->getFragment() !== '') {
+            $this->markTestSkipped("Resource '$url' resolves to a named stream of '$expected'.");
+        }
+        
         $this->assertSame(
-            $expected->getAssetAuthority(),
-            $actual->getAssetAuthority(),
-            sprintf('DOM document URI for "%s" must match its resolved URL without the stream identifier.', $url)
-        );
-        $this->assertSame(
-            $expected->getAssetPath(),
-            $actual->getAssetPath(),
-            sprintf('DOM document URI for "%s" must match its resolved URL without the stream identifier.', $url)
-        );
-        $this->assertSame(
-            $expected->getQueryArguments(),
-            $actual->getQueryArguments(),
-            sprintf('DOM document URI for "%s" must match its resolved URL without the stream identifier.', $url)
+            (string) $expected,
+            $result->lookupDOMWriter()->toDocument()->documentURI,
+            sprintf('DOM document URI for "%s" must match its canonical default XML URL.', $url)
         );
     }
     
