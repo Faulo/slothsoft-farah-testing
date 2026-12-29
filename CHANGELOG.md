@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-RC2] - 2026-12-29
+
 ### Changed
 
+- Use the public `ManifestVocabulary` constants for manifest and module checks. This requires Farah 2.0.0-RC2 or later.
 - Require the exact canonical document URI for default XML representations. Skip HTML and other non-XML results, and named streams selected through proxies.
+
+### Fixed
+
+- Check classes registered with the `parameter-filter` attribute. A misspelled attribute name previously skipped these checks.
 
 ## [2.0.0-RC1] - 2026-12-23
 
@@ -297,7 +304,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `FarahServer` for local HTTP integration tests with Firefox or Chrome through Panther and automatic BDI driver installation.
 - Module test caching and a mock manifest implementation.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC1...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC2...HEAD
+[2.0.0-RC2]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC1...2.0.0-RC2
 [2.0.0-RC1]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.16...2.0.0-RC1
 [1.3.16]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.15...1.3.16
 [1.3.15]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.14...1.3.15
