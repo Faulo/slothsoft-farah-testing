@@ -15,7 +15,7 @@
         "ext-libxml": "*",
         "ext-sockets": "*",
         "slothsoft/core": "^1.15.0",
-        "slothsoft/farah": "^2.0.0-RC1",
+        "slothsoft/farah": "^2.0.0-RC2@dev",
         "symfony/browser-kit": "^7.4.21",
         "symfony/panther": "^2.2.0",
         "dbrekelmans/bdi": "^1.4.1",

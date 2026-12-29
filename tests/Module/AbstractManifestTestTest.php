@@ -3,8 +3,11 @@ declare(strict_types = 1);
 
 namespace Slothsoft\FarahTesting\Module;
 
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Slothsoft\Core\XML\LeanElement;
+use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\AllowAllParameterFilter;
 
 /**
  * AbstractManifestTestTest
@@ -12,13 +15,24 @@ use PHPUnit\Framework\TestCase;
  * @see AbstractManifestTest
  *
  * @internal
- *
- * @todo auto-generated
  */
 final class AbstractManifestTestTest extends TestCase {
     
     #[Test]
     public function testClassExists(): void {
         $this->assertTrue(class_exists(AbstractManifestTest::class), 'Failed to load class ' . AbstractManifestTest::class . '.');
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testParameterFilterProviderReadsManifestAttribute(): void {
+        $suite = new class('testClassImplementsParameterFilterStrategy') extends AbstractManifestTest {
+            protected static function loadTree(): LeanElement {
+                return LeanElement::createOneFromArray('assets', [], [
+                    LeanElement::createOneFromArray('fragment', ['parameter-filter' => AllowAllParameterFilter::class])
+                ]);
+            }
+        };
+        $this->assertSame([AllowAllParameterFilter::class => [AllowAllParameterFilter::class]], $suite->customParameterFilterProvider());
     }
 }

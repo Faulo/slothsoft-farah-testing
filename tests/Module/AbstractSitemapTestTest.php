@@ -28,9 +28,9 @@ use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\DOMWriterResultBuild
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\NullResultBuilder;
 use Slothsoft\Farah\Module\Executable\ResultBuilderStrategy\ResultBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Manifest\AssetBuilderStrategy\DefaultAssetBuilder;
-use Slothsoft\Farah\Module\Manifest\Manifest;
 use Slothsoft\Farah\Module\Manifest\ManifestInterface;
 use Slothsoft\Farah\Module\Manifest\ManifestStrategies;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 use Slothsoft\Farah\Module\Manifest\TreeLoaderStrategy\TreeLoaderStrategyInterface;
 use Slothsoft\Farah\Module\Module;
 use Slothsoft\Farah\Sites\Domain;
@@ -71,22 +71,22 @@ final class AbstractSitemapTestTest extends TestCase {
         
         $treeLoader = $this->createStub(TreeLoaderStrategyInterface::class);
         $treeLoader->method('loadTree')->willReturnCallback(function (ManifestInterface $context): LeanElement {
-            $root = LeanElement::createOneFromArray('assets', [], [
-                LeanElement::createOneFromArray('custom-asset', [
-                    Manifest::ATTR_NAME => 'sitemap',
-                    Manifest::ATTR_EXECUTABLE_BUILDER => StubExecutableBuilder::class
+            $root = LeanElement::createOneFromArray(ManifestVocabulary::TAG_ASSET_ROOT, [], [
+                LeanElement::createOneFromArray(ManifestVocabulary::TAG_CUSTOM_ASSET, [
+                    ManifestVocabulary::ATTR_NAME => 'sitemap',
+                    ManifestVocabulary::ATTR_EXECUTABLE_BUILDER => StubExecutableBuilder::class
                 ]),
-                LeanElement::createOneFromArray('custom-asset', [
-                    Manifest::ATTR_NAME => 'domain-asset',
-                    Manifest::ATTR_EXECUTABLE_BUILDER => StubExecutableBuilder::class
+                LeanElement::createOneFromArray(ManifestVocabulary::TAG_CUSTOM_ASSET, [
+                    ManifestVocabulary::ATTR_NAME => 'domain-asset',
+                    ManifestVocabulary::ATTR_EXECUTABLE_BUILDER => StubExecutableBuilder::class
                 ]),
-                LeanElement::createOneFromArray('fragment', [
-                    Manifest::ATTR_NAME => 'page-asset',
-                    Manifest::ATTR_EXECUTABLE_BUILDER => StubExecutableBuilder::class
+                LeanElement::createOneFromArray(ManifestVocabulary::TAG_FRAGMENT, [
+                    ManifestVocabulary::ATTR_NAME => 'page-asset',
+                    ManifestVocabulary::ATTR_EXECUTABLE_BUILDER => StubExecutableBuilder::class
                 ]),
-                LeanElement::createOneFromArray('fragment', [
-                    Manifest::ATTR_NAME => 'file-asset',
-                    Manifest::ATTR_EXECUTABLE_BUILDER => StubExecutableBuilder::class
+                LeanElement::createOneFromArray(ManifestVocabulary::TAG_FRAGMENT, [
+                    ManifestVocabulary::ATTR_NAME => 'file-asset',
+                    ManifestVocabulary::ATTR_EXECUTABLE_BUILDER => StubExecutableBuilder::class
                 ])
             ]);
             $context->normalizeManifestTree($root);
@@ -628,6 +628,7 @@ final class AbstractSitemapTestTest extends TestCase {
     #[DataProvider('redirectLocationProvider')]
     public function test_testPageHasValidLink_checksRedirectLocation(array $headers, ?string $failureMessage = null): void {
         $builder = $this->createStub(ResultBuilderStrategyInterface::class);
+        $builder->method('normalizeStreamIdentifier')->willReturnArgument(1);
         $builder->method('buildResultStrategies')->willThrowException(new HttpStatusException('Redirect', 302, null, $headers));
         StubExecutableBuilder::$executables['/page-asset'] = $builder;
         $sut = $this->createSuT();

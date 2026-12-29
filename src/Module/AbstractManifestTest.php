@@ -13,7 +13,7 @@ use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStra
 use Slothsoft\Farah\Module\Asset\InstructionStrategy\InstructionStrategyInterface;
 use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\ParameterFilterStrategyInterface;
 use Slothsoft\Farah\Module\Asset\PathResolverStrategy\PathResolverStrategyInterface;
-use Slothsoft\Farah\Module\Manifest\Manifest;
+use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 
 /**
  * Reusable checks for manifest structure and registered strategy classes.
@@ -42,7 +42,7 @@ abstract class AbstractManifestTest extends AbstractTestCase {
     #[Test]
     #[Depends('testHasRootElement')]
     public function testRootElementIsAssets(): void {
-        $this->assertThat($this->getManifestRoot()->getTag(), new IsEqual(Manifest::TAG_ASSET_ROOT));
+        $this->assertThat($this->getManifestRoot()->getTag(), new IsEqual(ManifestVocabulary::TAG_ASSET_ROOT));
     }
     
     #[Test]
@@ -63,7 +63,7 @@ abstract class AbstractManifestTest extends AbstractTestCase {
      * @return array<array-key, array{string}>
      */
     public function customPathResolverProvider(): array {
-        return $this->getAllAttributeValuesProvider(Manifest::ATTR_PATH_RESOLVER);
+        return $this->getAllAttributeValuesProvider(ManifestVocabulary::ATTR_PATH_RESOLVER);
     }
     
     #[Test]
@@ -84,7 +84,7 @@ abstract class AbstractManifestTest extends AbstractTestCase {
      * @return array<array-key, array{string}>
      */
     public function customExecutableBuilderProvider(): array {
-        return $this->getAllAttributeValuesProvider(Manifest::ATTR_EXECUTABLE_BUILDER);
+        return $this->getAllAttributeValuesProvider(ManifestVocabulary::ATTR_EXECUTABLE_BUILDER);
     }
     
     #[Test]
@@ -105,7 +105,7 @@ abstract class AbstractManifestTest extends AbstractTestCase {
      * @return array<array-key, array{string}>
      */
     public function customInstructionProvider(): array {
-        return $this->getAllAttributeValuesProvider(Manifest::ATTR_INSTRUCTION);
+        return $this->getAllAttributeValuesProvider(ManifestVocabulary::ATTR_INSTRUCTION);
     }
     
     #[Test]
@@ -126,7 +126,7 @@ abstract class AbstractManifestTest extends AbstractTestCase {
      * @return array<array-key, array{string}>
      */
     public function customParameterFilterProvider(): array {
-        return $this->getAllAttributeValuesProvider('parameter-filte');
+        return $this->getAllAttributeValuesProvider(ManifestVocabulary::ATTR_PARAMETER_FILTER);
     }
     
     /**
