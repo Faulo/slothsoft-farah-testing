@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\IsEqual;
+use ReflectionClass;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Asset\InstructionStrategy\InstructionStrategyInterface;
@@ -21,6 +22,14 @@ use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 abstract class AbstractManifestTest extends AbstractTestCase {
     
     abstract protected static function loadTree(): LeanElement;
+    
+    /** @param class-string $interface */
+    private function assertStrategyClass(string $className, string $interface): void {
+        $this->assertTrue(class_exists($className), "Strategy class $className does not exist.");
+        $class = new ReflectionClass($className);
+        $this->assertTrue($class->implementsInterface($interface), "$className must implement $interface.");
+        $this->assertTrue($class->isInstantiable(), "$className must be instantiable.");
+    }
     
     protected function getManifestRoot(): LeanElement {
         $cache = TestCache::instance(get_class($this));
@@ -48,8 +57,7 @@ abstract class AbstractManifestTest extends AbstractTestCase {
     #[Test]
     #[DataProvider('provideCustomPathResolvers')]
     public function testClassImplementsPathResolverStrategy(string $className): void {
-        $this->assertTrue(class_exists($className));
-        $this->assertInstanceOf(PathResolverStrategyInterface::class, new $className());
+        $this->assertStrategyClass($className, PathResolverStrategyInterface::class);
     }
     
     /**
@@ -69,8 +77,7 @@ abstract class AbstractManifestTest extends AbstractTestCase {
     #[Test]
     #[DataProvider('provideCustomExecutableBuilders')]
     public function testClassImplementsExecutableBuilderStrategy(string $className): void {
-        $this->assertTrue(class_exists($className));
-        $this->assertInstanceOf(ExecutableBuilderStrategyInterface::class, new $className());
+        $this->assertStrategyClass($className, ExecutableBuilderStrategyInterface::class);
     }
     
     /**
@@ -90,8 +97,7 @@ abstract class AbstractManifestTest extends AbstractTestCase {
     #[Test]
     #[DataProvider('provideCustomInstructions')]
     public function testClassImplementsInstructionStrategy(string $className): void {
-        $this->assertTrue(class_exists($className));
-        $this->assertInstanceOf(InstructionStrategyInterface::class, new $className());
+        $this->assertStrategyClass($className, InstructionStrategyInterface::class);
     }
     
     /**
@@ -111,8 +117,7 @@ abstract class AbstractManifestTest extends AbstractTestCase {
     #[Test]
     #[DataProvider('provideCustomParameterFilters')]
     public function testClassImplementsParameterFilterStrategy(string $className): void {
-        $this->assertTrue(class_exists($className));
-        $this->assertInstanceOf(ParameterFilterStrategyInterface::class, new $className());
+        $this->assertStrategyClass($className, ParameterFilterStrategyInterface::class);
     }
     
     /**

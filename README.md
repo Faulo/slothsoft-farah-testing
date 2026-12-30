@@ -8,7 +8,7 @@ Farah Testing Package
 
 Constraints and test suite stubs for Farah modules.
 
-The manifest checks use Farah's public `ManifestVocabulary` constants, available from Farah 2.0.0-RC2. `AbstractManifestTest` checks the classes registered through `path-resolver`, `executable-builder`, `instruction`, and `parameter-filter`.
+The manifest checks use Farah's public `ManifestVocabulary` constants, available from Farah 2.0.0-RC2. `AbstractManifestTest` checks the classes registered through `path-resolver`, `executable-builder`, `instruction`, and `parameter-filter`. It verifies that each class implements the required interface and is instantiable. Farah supplies constructor arguments during asset resolution.
 
 `AbstractSitemapTest` validates both the site configuration and its derived document against their own schemas. Its page traversal supports legacy sitemap output and runtime-sitemap output from configuration version 2.0.
 
