@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-RC3] - 2026-12-30
+
 ### Changed
 
 - Support strategies with injected constructor arguments in manifest checks. Verify the interface and instantiability through reflection and leave construction to Farah.
@@ -308,7 +310,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `FarahServer` for local HTTP integration tests with Firefox or Chrome through Panther and automatic BDI driver installation.
 - Module test caching and a mock manifest implementation.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC2...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC3...HEAD
+[2.0.0-RC3]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC2...2.0.0-RC3
 [2.0.0-RC2]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC1...2.0.0-RC2
 [2.0.0-RC1]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.16...2.0.0-RC1
 [1.3.16]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.15...1.3.16
