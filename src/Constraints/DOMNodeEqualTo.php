@@ -15,7 +15,7 @@ use ReflectionException;
 use ReflectionMethod;
 use ReflectionNamedType;
 use SebastianBergmann\Diff\Differ;
-use SebastianBergmann\Diff\Output\UnifiedDiffOutputBuilder;
+use SebastianBergmann\Diff\Output\StrictUnifiedDiffOutputBuilder;
 
 /**
  * Compares {@see DOMNode} instances by normalizing their XML representation.
@@ -46,7 +46,9 @@ final class DOMNodeEqualTo extends Constraint {
             return true;
         }
         
-        $otherText = $other instanceof DOMNode ? self::stringify($other) : (string) $other;
+        $otherText = $other instanceof DOMNode
+            ? self::stringify($other)
+            : (string) $other;
         
         if ($this->expectedText === $otherText) {
             return true;
@@ -82,9 +84,12 @@ final class DOMNodeEqualTo extends Constraint {
     }
     
     protected function additionalFailureDescription(mixed $other): string {
-        $otherText = $other instanceof DOMNode ? self::stringify($other) : (string) $other;
+        $otherText = $other instanceof DOMNode
+            ? self::stringify($other)
+            : (string) $other;
         
-        return (new Differ(new UnifiedDiffOutputBuilder("--- Expected\n+++ Actual\n")))->diff($this->expectedText, $otherText);
+        $builder = new StrictUnifiedDiffOutputBuilder(['fromFile' => 'Expected', 'toFile' => 'Actual']);
+        return (new Differ($builder))->diff($this->expectedText, $otherText);
     }
     
     public static function stringify(DOMNode $node): string {
@@ -169,7 +174,9 @@ final class DOMNodeEqualTo extends Constraint {
         if ($node->localName === null) {
             throw new LogicException('XML elements and attributes must have a local name.');
         }
-        return $node->namespaceURI ? "$node->namespaceURI $node->localName" : $node->localName;
+        return $node->namespaceURI
+            ? "$node->namespaceURI $node->localName"
+            : $node->localName;
     }
     
     private static function printDepth(int $depth): string {

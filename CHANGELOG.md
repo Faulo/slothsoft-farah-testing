@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Let Symfony Panther select compatible BrowserKit and DomCrawler versions.
+- Declare `sebastian/diff` as a direct dependency for XML comparison messages.
+
+### Fixed
+
+- Show XML comparison diffs with PHPUnit 13 while retaining support for PHPUnit 10 through 12.
+
 ## [2.0.0-RC3] - 2026-12-30
 
 ### Changed

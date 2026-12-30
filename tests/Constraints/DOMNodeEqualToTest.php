@@ -46,6 +46,9 @@ final class DOMNodeEqualToTest extends TestCase {
             $this->assertStringContainsString('-<expected', $comparison->getDiff());
             $this->assertStringContainsString('+<actual', $comparison->getDiff());
             $this->assertStringStartsWith("XML comparison\nFailed asserting", $e->getMessage());
+            $this->assertStringContainsString("--- Expected\n+++ Actual\n", $e->getMessage());
+            $this->assertStringContainsString('-<expected', $e->getMessage());
+            $this->assertStringContainsString('+<actual', $e->getMessage());
         }
     }
     
