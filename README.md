@@ -8,7 +8,11 @@ Farah Testing Package
 
 Constraints and test suite stubs for Farah modules.
 
-The manifest checks use Farah's public `ManifestVocabulary` constants, available from Farah 2.0.0-RC2. `AbstractManifestTest` checks the classes registered through `path-resolver`, `executable-builder`, `instruction`, and `parameter-filter`. It verifies that each class implements the required interface and is instantiable. Farah supplies constructor arguments during asset resolution.
+## Upgrading to 2.0
+
+Use PHP 8.2 or newer and install `slothsoft/farah-testing:^2.0` as a development dependency alongside `slothsoft/farah:^2.0`. The reusable suites support PHPUnit 10 through 13. Migrate custom tests and data providers to PHPUnit attributes and static providers.
+
+`AbstractManifestTest` checks the classes registered through `path-resolver`, `executable-builder`, `instruction`, `parameter-filter`, `parameter-supplier` and `reference-resolver`. It uses Farah's public `ManifestVocabulary` constants and verifies that each class implements the required interface and is instantiable. Farah supplies constructor arguments during asset resolution.
 
 `AbstractSitemapTest` validates both the site configuration and its derived document against their own schemas. Its page traversal supports legacy sitemap output and runtime-sitemap output from configuration version 2.0.
 

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Check custom parameter suppliers and reference resolvers in `AbstractManifestTest`, covering all six strategy attributes.
+
 ## [2.0.0-RC4] - 2026-12-30
 
 ### Changed

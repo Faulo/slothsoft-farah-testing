@@ -5,11 +5,14 @@ namespace Slothsoft\FarahTesting\Module;
 
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Module\Asset\AssetInterface;
 use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\AllowAllParameterFilter;
+use Slothsoft\Farah\Module\Asset\ParameterSupplierStrategy\NullParameterSupplier;
 use Slothsoft\Farah\Module\Asset\PathResolverStrategy\PathResolverStrategyInterface;
+use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\NullReferenceResolver;
 
 /**
  * AbstractManifestTestTest
@@ -59,5 +62,27 @@ final class AbstractManifestTestTest extends TestCase {
             }
         };
         $this->assertSame([AllowAllParameterFilter::class => [AllowAllParameterFilter::class]], $suite->customParameterFilterProvider());
+    }
+    
+    #[Test]
+    #[RunInSeparateProcess]
+    public function testManifestChecksParameterSuppliersAndReferenceResolversIndependently(): void {
+        $suite = new class('testClassImplementsParameterSupplierStrategy') extends AbstractManifestTest {
+            protected static function loadTree(): LeanElement {
+                return LeanElement::createOneFromArray('assets', [], [
+                    LeanElement::createOneFromArray('fragment', [
+                        'parameter-supplier' => NullParameterSupplier::class,
+                        'reference-resolver' => NullReferenceResolver::class
+                    ])
+                ]);
+            }
+        };
+        $this->assertSame([NullParameterSupplier::class => [NullParameterSupplier::class]], $suite::provideCustomParameterSuppliers());
+        $this->assertSame([NullReferenceResolver::class => [NullReferenceResolver::class]], $suite::provideCustomReferenceResolvers());
+        $suite->testClassImplementsParameterSupplierStrategy(NullParameterSupplier::class);
+        $suite->testClassImplementsReferenceResolverStrategy(NullReferenceResolver::class);
+        
+        $this->expectException(ExpectationFailedException::class);
+        $suite->testClassImplementsReferenceResolverStrategy(NullParameterSupplier::class);
     }
 }

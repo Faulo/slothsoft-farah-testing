@@ -13,7 +13,9 @@ use Slothsoft\Core\XML\LeanElement;
 use Slothsoft\Farah\Module\Asset\ExecutableBuilderStrategy\ExecutableBuilderStrategyInterface;
 use Slothsoft\Farah\Module\Asset\InstructionStrategy\InstructionStrategyInterface;
 use Slothsoft\Farah\Module\Asset\ParameterFilterStrategy\ParameterFilterStrategyInterface;
+use Slothsoft\Farah\Module\Asset\ParameterSupplierStrategy\ParameterSupplierStrategyInterface;
 use Slothsoft\Farah\Module\Asset\PathResolverStrategy\PathResolverStrategyInterface;
+use Slothsoft\Farah\Module\Asset\ReferenceResolverStrategy\ReferenceResolverStrategyInterface;
 use Slothsoft\Farah\Module\Manifest\ManifestVocabulary;
 
 /**
@@ -132,6 +134,38 @@ abstract class AbstractManifestTest extends AbstractTestCase {
      */
     public function customParameterFilterProvider(): array {
         return $this->getAllAttributeValuesProvider(ManifestVocabulary::ATTR_PARAMETER_FILTER);
+    }
+    
+    #[Test]
+    #[DataProvider('provideCustomParameterSuppliers')]
+    public function testClassImplementsParameterSupplierStrategy(string $className): void {
+        $this->assertStrategyClass($className, ParameterSupplierStrategyInterface::class);
+    }
+    
+    /** @return non-empty-array<array-key, array{string}|array{}> */
+    public static function provideCustomParameterSuppliers(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->customParameterSupplierProvider());
+    }
+    
+    /** @return array<array-key, array{string}> */
+    public function customParameterSupplierProvider(): array {
+        return $this->getAllAttributeValuesProvider(ManifestVocabulary::ATTR_PARAMETER_SUPPLIER);
+    }
+    
+    #[Test]
+    #[DataProvider('provideCustomReferenceResolvers')]
+    public function testClassImplementsReferenceResolverStrategy(string $className): void {
+        $this->assertStrategyClass($className, ReferenceResolverStrategyInterface::class);
+    }
+    
+    /** @return non-empty-array<array-key, array{string}|array{}> */
+    public static function provideCustomReferenceResolvers(): array {
+        return self::testCasesOrSkip((new static(__FUNCTION__))->customReferenceResolverProvider());
+    }
+    
+    /** @return array<array-key, array{string}> */
+    public function customReferenceResolverProvider(): array {
+        return $this->getAllAttributeValuesProvider(ManifestVocabulary::ATTR_REFERENCE_RESOLVER);
     }
     
     /**
