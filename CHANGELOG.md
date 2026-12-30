@@ -7,60 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
+## [2.0.0] - 2026-12-30
 
-- Check custom parameter suppliers and reference resolvers in `AbstractManifestTest`, covering all six strategy attributes.
-
-## [2.0.0-RC4] - 2026-12-30
-
-### Changed
-
-- Support PHPUnit 10.5.67, 11.5.58, 12.5.52 and 13.5.7 or later within each major version. Composer now uses the installed PHP version when resolving dependencies in a Farah Testing checkout.
-- Let Symfony Panther select compatible BrowserKit and DomCrawler versions.
-- Declare `sebastian/diff` as a direct dependency for XML comparison messages.
-
-### Fixed
-
-- Show XML comparison diffs with PHPUnit 13.
-
-## [2.0.0-RC3] - 2026-12-30
-
-### Changed
-
-- Support strategies with injected constructor arguments in manifest checks. Verify the interface and instantiability through reflection and leave construction to Farah.
-
-## [2.0.0-RC2] - 2026-12-29
-
-### Changed
-
-- Use the public `ManifestVocabulary` constants for manifest and module checks. This requires Farah 2.0.0-RC2 or later.
-- Require the exact canonical document URI for default XML representations. Skip HTML and other non-XML results, and named streams selected through proxies.
-
-### Fixed
-
-- Check classes registered with the `parameter-filter` attribute. A misspelled attribute name previously skipped these checks.
-
-## [2.0.0-RC1] - 2026-12-23
-
-### Fixed
-
-- Allow headless Chrome to start with its default sandbox by removing the incompatible `--no-zygote` launch flag.
+See the [upgrade guide](README.md#upgrading-to-20) for requirements and reusable suite behavior.
 
 ### Added
 
-- Validate the derived sitemap against its declared schema and traverse both legacy and runtime sitemap namespaces.
-- Check that local XML and HTML asset documents use their resolved result URL as `documentURI`, including canonical arguments and streams.
+- Validate all six manifest strategy attributes, including `parameter-supplier` and `reference-resolver`. Check the expected interface and instantiability without constructing strategies that need configuration injection.
+- Validate runtime sitemaps against their declared schema and traverse both legacy and v2 output.
+- Check the canonical real URL of default XML documents, including XHTML and sanitized arguments. Skip non-XML results and references to named streams.
 
 ### Changed
 
-- Require Farah 2.0.0-RC1 or newer in the 2.x series.
-- Pass sitemap URLs to Kernel and register test sources for URL-based resolution instead of injecting assets into Kernel configuration.
-- Run the document-URI check in the shared test process, consistently with the other reusable manifest, module, and sitemap checks.
-- Make link-crawler configuration and constraint constructor fields readonly, and mark the reusable suites' shared test cache as internal.
-- Configure reusable suites and package tests with PHPUnit attributes, consolidate mirrored tests, and restore class-existence checks.
-- Express mixed helper return types natively and retain PHPDoc for generics, array shapes, and constrained option values.
-- Require PHPUnit 10.5.67 or newer in the PHPUnit 10 series.
-- Skip inherited manifest, asset, and sitemap checks when they have no applicable cases.
+- Require stable Farah 2.x. Use public `ManifestVocabulary` constants and pass sitemap URLs to Kernel. Existing sitemap fixture hooks still return assets.
+- Support PHPUnit 10.5.67, 11.5.58, 12.5.52 and 13.5.7 or later within each major version. Use PHPUnit attributes and static data providers. Skip checks that have no applicable cases.
+- Run reusable manifest, module and sitemap checks in a shared process. Make link crawler configuration and constraint constructor fields readonly and mark the shared test cache internal.
+- Resolve dependencies against the installed PHP version. Let Symfony Panther select BrowserKit and DomCrawler versions and declare `sebastian/diff` directly.
+
+### Fixed
+
+- Check the correct `parameter-filter` attribute and show XML comparison diffs with PHPUnit 13.
+- Allow headless Chrome to use its default sandbox.
 
 ## [1.3.16] - 2026-11-22
 
@@ -326,11 +293,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `FarahServer` for local HTTP integration tests with Firefox or Chrome through Panther and automatic BDI driver installation.
 - Module test caching and a mock manifest implementation.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC4...HEAD
-[2.0.0-RC4]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC3...2.0.0-RC4
-[2.0.0-RC3]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC2...2.0.0-RC3
-[2.0.0-RC2]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC1...2.0.0-RC2
-[2.0.0-RC1]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.16...2.0.0-RC1
+[Unreleased]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.16...2.0.0
 [1.3.16]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.15...1.3.16
 [1.3.15]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.14...1.3.15
 [1.3.14]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.13...1.3.14
