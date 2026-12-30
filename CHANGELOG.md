@@ -7,14 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-RC4] - 2026-12-30
+
 ### Changed
 
+- Support PHPUnit 10.5.67, 11.5.58, 12.5.52 and 13.5.7 or later within each major version. Composer now uses the installed PHP version when resolving dependencies in a Farah Testing checkout.
 - Let Symfony Panther select compatible BrowserKit and DomCrawler versions.
 - Declare `sebastian/diff` as a direct dependency for XML comparison messages.
 
 ### Fixed
 
-- Show XML comparison diffs with PHPUnit 13 while retaining support for PHPUnit 10 through 12.
+- Show XML comparison diffs with PHPUnit 13.
 
 ## [2.0.0-RC3] - 2026-12-30
 
@@ -319,7 +322,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `FarahServer` for local HTTP integration tests with Firefox or Chrome through Panther and automatic BDI driver installation.
 - Module test caching and a mock manifest implementation.
 
-[Unreleased]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC3...HEAD
+[Unreleased]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC4...HEAD
+[2.0.0-RC4]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC3...2.0.0-RC4
 [2.0.0-RC3]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC2...2.0.0-RC3
 [2.0.0-RC2]: https://github.com/Faulo/slothsoft-farah-testing/compare/2.0.0-RC1...2.0.0-RC2
 [2.0.0-RC1]: https://github.com/Faulo/slothsoft-farah-testing/compare/1.3.16...2.0.0-RC1
