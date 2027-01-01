@@ -11,11 +11,11 @@
     "type": "library",
     "require": {
         "php": ">=8.2",
-        "php-webdriver/webdriver": "^1.16.0",
-        "phpunit/phpunit": "^10.5.67 || ^11.5.58 || ^12.5.52 || ^13.5.7",
         "ext-dom": "*",
         "ext-libxml": "*",
         "ext-sockets": "*",
+        "php-webdriver/webdriver": "^1.16.0",
+        "phpunit/phpunit": "^10.5.67 || ^11.5.58 || ^12.5.52 || ^13.5.7",
         "slothsoft/core": "^1.17.5",
         "dbrekelmans/bdi": "^1.4.1",
         "slothsoft/farah": "^2.1.0",
