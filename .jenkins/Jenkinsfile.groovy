@@ -63,7 +63,7 @@ pipeline {
             steps {
                 script {
                     def platforms = [ 'linux', 'windows' ]
-                    def versions = [ "8.2", "8.3", "8.4", "8.5" ]
+                    def versions = [ "8.2", "8.3", "8.4", "8.5", "8.6" ]
                     def variants = [ 'lowest', 'stable' ]
 
                     def branches = [:]

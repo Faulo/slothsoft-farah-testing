@@ -11,19 +11,20 @@
     "type": "library",
     "require": {
         "php": ">=8.2",
+        "php-webdriver/webdriver": "^1.16.0",
+        "phpunit/phpunit": "^10.5.67 || ^11.5.58 || ^12.5.52 || ^13.5.7",
         "ext-dom": "*",
         "ext-libxml": "*",
         "ext-sockets": "*",
-        "slothsoft/core": "^1.15.0",
-        "slothsoft/farah": "^2.0",
-        "symfony/panther": "^2.2.0",
+        "slothsoft/core": "^1.17.5",
         "dbrekelmans/bdi": "^1.4.1",
-        "php-webdriver/webdriver": "^1.16.0",
-        "phpunit/phpunit": "^10.5.67 || ^11.5.58 || ^12.5.52 || ^13.5.7",
+        "slothsoft/farah": "^2.1.0",
+        "symfony/panther": "^2.4.0",
         "sebastian/diff": "^5.1.1 || ^6.0.2 || ^7.0.2 || ^9.0.2"
     },
     "require-dev": {
-        "phpstan/phpstan": "^2.3.2"
+        "phpunit/phpunit": "^10.5.67 || ^11.5.58 || ^12.5.52 || ^13.5.7",
+        "phpstan/phpstan": "^2.4.1"
     },
     "conflict": {
         "symfony/polyfill-php83": "<1.30"
@@ -39,6 +40,8 @@
         }
     },
     "keywords": [
+        "docs",
+        "slothsoft",
         "testing"
     ],
     "extra": {
@@ -46,5 +49,5 @@
             "dev-main": "2.0.x-dev"
         }
     },
-    "homepage": "https://faulo.github.io/slothsoft-farah-testing/"
+    "homepage": "http://farah.slothsoft.net/modules/farah-testing"
 }

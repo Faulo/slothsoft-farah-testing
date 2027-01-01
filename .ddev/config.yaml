@@ -17,7 +17,6 @@ corepack_enable: false
 disable_upload_dirs_warning: true
 performance_mode: "none"
 webimage_extra_packages:
-    - php${DDEV_PHP_VERSION}-ctype
     - php${DDEV_PHP_VERSION}-curl
     - php${DDEV_PHP_VERSION}-dom
     - php${DDEV_PHP_VERSION}-fileinfo
